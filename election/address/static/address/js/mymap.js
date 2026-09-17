@@ -1,87 +1,82 @@
 function myMap() {
-    // Initialize some map with center at Kathmandu
-    var map = new google.maps.Map(document.getElementById('googleMap'), {
-        center: {
-            lat: 28.83232,
-            lng: 84.29123
-        },
-        zoom: 7,
-        mapTypeId: 'roadmap'
-    });
-      
-    
+    // Initialize the map centered on Nepal
+    var map = L.map('googleMap').setView([28.3949, 84.1240], 7);
+
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, DeLorme, NAVTEQ'
+    }).addTo(map);
+
     //get data of province from backend
-    $.get("http://127.0.0.1:8000/api/provinces/", function(data, status){
-        //alert("Data: " + data + "\nStatus: " + status);
-        //console.log(data);
+    $.get("http://127.0.0.1:8000/api/provinces/", function(provinces, status){
         //loop through province data
-        $.each(data, function(key, value) { 
-            //loop through districts data     
-            $.each(value.districts,function(key,value){
-                //console.log(value);
+        $.each(provinces, function(key, province) {
+            var provinceLabel = province.name;
+
+            //if province coordinate is not empty
+            if(province.coordinate!=""){
+                var provinceCoordinate = buildLatLngArrayFromString(province.coordinate);
+                var provincePolygon = L.polygon(provinceCoordinate, {
+                    color: '#1100fc',
+                    weight: 2,
+                    opacity: 0.9,
+                    fillColor: getRandomColor(),
+                    fillOpacity: 0.7
+                });
+                attachPolygonInfoWindow(provincePolygon,provinceLabel)
+                provincePolygon.addTo(map);
+            }
+
+            //loop through districts data
+            $.each(province.districts,function(key,districtUrl){
                 //get request for individual district
-                $.get(value,function(data,status){
+                $.get(districtUrl,function(district,status){
+                    var districtLabel = provinceLabel + " > " + district.name;
+
                     //district level
-                    //console.log(data.name);
                     // if district coordinate is not empty
-                    if(data.coordinate!=""){
-                        //convert string to coordinates array 
-                        var districCoordinate = buildCoordinatesArrayFromString(data.coordinate);
+                    if(district.coordinate!=""){
+                        //convert string to coordinates array
+                        var districCoordinate = buildLatLngArrayFromString(district.coordinate);
                         // Construct the polygon.
-                        var districPolygon = new google.maps.Polygon({
-                            paths: districCoordinate,
-                            strokeColor: '#fc1100',
-                            strokeOpacity: 0.9,
-                            strokeWeight: 1,
+                        var districPolygon = L.polygon(districCoordinate, {
+                            color: '#fc1100',
+                            weight: 1,
+                            opacity: 0.9,
                             fillColor: getRandomColor(),
-                            fillOpacity: 0.8
+                            fillOpacity: 0.35
                         });
-                        //to find center of District
-                        var bounds = new google.maps.LatLngBounds();
-                        districCoordinate.forEach(function(districCoordinate, index)
-                        {
-                            bounds.extend(districCoordinate);
-                        });
-                        attachPolygonInfoWindow(districPolygon,data)
+                        attachPolygonInfoWindow(districPolygon,districtLabel)
                         //draw polygon on map
-                        districPolygon.setMap(map); 
+                        districPolygon.addTo(map);
                     }
-    
+
                     //loop through Municipaliteis data
-                    $.each(data.municipalities,function(key,value){
+                    $.each(district.municipalities,function(key,municipalityUrl){
                         //get request for individual municipality
-                        $.get(value,function(data,status){
-                            //console.log(data.name);
-                            if(data.coordinate!=""){
-                                //convert string to coordinates array 
-                                var municipalityCoordinate = buildCoordinatesArrayFromString(data.coordinate);
-                                
-                                //console.log(districCoordinate);
+                        $.get(municipalityUrl,function(municipality,status){
+                            if(municipality.coordinate!=""){
+                                //convert string to coordinates array
+                                var municipalityCoordinate = buildLatLngArrayFromString(municipality.coordinate);
+                                var municipalityLabel = districtLabel + " > " + municipality.name;
+
                                 // Construct the polygon.
-                                var municipalityPolygon = new google.maps.Polygon({
-                                    paths: municipalityCoordinate,
-                                    strokeColor: '#fc1100',
-                                    strokeOpacity: 0.6,
-                                    strokeWeight: 0,
+                                var municipalityPolygon = L.polygon(municipalityCoordinate, {
+                                    color: '#000000',
+                                    weight: 0,
+                                    opacity: 0.6,
                                     fillColor: getRandomColor(),
-                                    fillOpacity: 0.8,
-                                    label:"suman"
-                                }); 
-                                //to find center of municipality
-                                var bounds = new google.maps.LatLngBounds();
-                                municipalityCoordinate.forEach(function(municipalityCoordinate, index)
-                                {
-                                    bounds.extend(municipalityCoordinate);
+                                    fillOpacity: 0.15
                                 });
-                                attachPolygonInfoWindow(municipalityPolygon,data)
-                                municipalityPolygon.setMap(map);
+                                attachPolygonInfoWindow(municipalityPolygon,municipalityLabel)
+                                municipalityPolygon.addTo(map);
                             }
                         });
                     });
                 });
-            });        
+            });
         });//end of each loop
     });//end of get province
-    
-    
+
+
     }//end mymap function

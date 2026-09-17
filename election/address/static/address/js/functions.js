@@ -20,6 +20,22 @@
 }
 
 /**
+* Same as buildCoordinatesArrayFromString but in [lat, lng] order, as Leaflet expects.
+*/
+function buildLatLngArrayFromString(MultiGeometryCoordinates){
+    var finalData = [];
+    var grouped = MultiGeometryCoordinates.split(" ");
+
+    grouped.forEach(function(item, i){
+        let a = item.trim().split(',');
+
+        finalData.push([parseFloat(a[1]), parseFloat(a[0])]);
+    });
+
+    return finalData;
+}
+
+/**
 * find the center coordinate of polygone
 */
 function polygonCenter(poly) {
@@ -60,17 +76,11 @@ function getRandomColor() {
   }
 
 /**
-* attach polygone information in side 
+* attach polygone information in side, label is a breadcrumb like
+* "Province > District > Municipality"
 */
-  function attachPolygonInfoWindow(polygon,info) {
-    var infoWindow = new google.maps.InfoWindow();
-    google.maps.event.addListener(polygon, 'mouseover', function (e) {
-        // infoWindow.setContent(info);
-        // var latLng = e.latLng;
-        // infoWindow.setPosition(latLng);
-        // infoWindow.open(map);
-        //alert("click working");
-        console.log(info)
-        $("#name").text(info.name);
+  function attachPolygonInfoWindow(polygon,label) {
+    polygon.on('mouseover', function (e) {
+        $("#name").text(label);
     });
 }
