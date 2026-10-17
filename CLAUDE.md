@@ -1,0 +1,52 @@
+# dd: Nepal election / address map (experimental)
+
+An experimental Django project about Nepal elections. The working part so far is the **address** hierarchy
+(Province → District → Municipality → Ward) with real boundary polygons drawn on a Leaflet map, plus a
+REST API. The Django project is in `election/`, and the repository root also holds the raw GIS source data
+(`images/`) and the virtual environments.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `election/manage.py` | Run every Django command from `election/` |
+| `election/election/` | Settings and the root `urls.py`: `/` hello, `/address/` map, `/api/` REST, `/admin/` |
+| `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); map page and static JS (`functions.js`, `mymap.js`) |
+| `election/address/management/commands/` | `seedaddress` (loads `address.json`), `fix_address_json`, `import_boundaries` |
+| `election/myapi/` | DRF viewsets for provinces, districts and municipalities |
+| `election/party/` | `Party` model. **Not yet in `INSTALLED_APPS`** and has no URLs |
+| `election/hello/` | Placeholder home page |
+| `election/information.txt` | Suman's own setup notes |
+| `images/` | Raw Nepal boundary data (GADM, local_level KML/shapefiles), read by `import_boundaries` |
+
+## Running it (Windows)
+
+Use **`env_new`** (Python 3.13, Django 5.2, has shapely). The older `env` (Python 3.10, Django 4.0.3) lacks
+shapely and can't run `import_boundaries`.
+
+```
+env_new\Scripts\activate
+cd election
+py manage.py migrate
+py manage.py seedaddress
+py manage.py import_boundaries
+py manage.py runserver
+```
+
+`import_boundaries` reads `images/mygeodata/local_level.kml` and only updates existing rows, so it is safe to
+run again. Ward boundaries are out of scope because there is no data source for them.
+
+## Things to know
+
+- `requirements.txt` still pins Django 4.0.3 and DRF 3.13.1, but `env_new` runs Django 5.2. Update the file to
+  match whatever the working environment really uses before relying on it.
+- The database is SQLite (`election/db.sqlite3`). A commented-out MySQL config in `settings.py` is meant for
+  cPanel hosting.
+- `settings.py` has `DEBUG = True` and a hard-coded insecure `SECRET_KEY`. That is fine for local work. Move
+  both to environment variables before anything is deployed.
+- **Repository hygiene:** virtual environments, `.pyc` files, `*.sqlite3` and `.env` are git-ignored. They
+  were removed from tracking on 17 October 2026 but remain in older commits. Ask Suman before any history
+  rewrite. A fresh clone has no database, so run `migrate`, `seedaddress` and `import_boundaries`.
+- The front end uses CDN libraries (Bootstrap, jQuery, Leaflet 1.9.4) loaded in `address/templates/address/base.html`.
+  Note that it mixes Bootstrap 5.1 CSS with the Bootstrap 4.6 JS bundle.
+- Model changes need `py manage.py makemigrations` followed by `migrate`. Commit the migration files.

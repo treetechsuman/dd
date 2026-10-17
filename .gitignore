@@ -1,3 +1,15 @@
 __pycache__/
 *.pyc
 *.pyo
+
+# Virtual environments
+env/
+env_new/
+venv/
+.venv/
+
+# Local database
+*.sqlite3
+
+# Secrets
+.env
