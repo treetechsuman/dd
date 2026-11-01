@@ -1,5 +1,7 @@
-Django==4.0.3
-djangorestframework==3.13.1
-Faker==13.3.1
-PyMySQL==1.0.2
-shapely>=2.0,<3.0
+# Direct dependencies, pinned to what env_new (Python 3.13) runs. Install with:
+#   pip install -r requirements.txt
+Django==5.2.17
+djangorestframework==3.18.1
+Faker==13.3.1        # seedaddress
+PyMySQL==1.0.2       # imported in election/__init__.py (for the cPanel MySQL option)
+shapely==2.1.2       # import_boundaries

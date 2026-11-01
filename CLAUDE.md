@@ -42,8 +42,8 @@ run again. Ward boundaries are out of scope because there is no data source for 
 
 ## Things to know
 
-- `requirements.txt` still pins Django 4.0.3 and DRF 3.13.1, but `env_new` runs Django 5.2. Update the file to
-  match whatever the working environment really uses before relying on it.
+- `election/requirements.txt` pins the direct dependencies at the versions `env_new` runs. Keep it in step when
+  you install or upgrade a package.
 - The database is SQLite (`election/db.sqlite3`). A commented-out MySQL config in `settings.py` is meant for
   cPanel hosting.
 - `settings.py` has `DEBUG = True` and a hard-coded insecure `SECRET_KEY`. That is fine for local work. Move
