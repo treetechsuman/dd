@@ -1,8 +1,13 @@
+import os
+import tempfile
+from io import StringIO
+
 from django.core.exceptions import ValidationError
+from django.core.management import CommandError, call_command
 from django.test import TestCase
 from rest_framework.test import APITestCase
 
-from party.models import INACTIVE, Party
+from party.models import ACTIVE, INACTIVE, Party
 
 
 class PartyModelTests(TestCase):
@@ -53,3 +58,58 @@ class PartyApiTests(APITestCase):
     def test_address_api_root_still_works(self):
         self.assertEqual(self.client.get('/api/').status_code, 200)
         self.assertEqual(self.client.get('/api/provinces/').status_code, 200)
+
+
+class ImportPartiesTests(TestCase):
+    HEADER = 'ecn_registration_number,name_ne,name,abbreviation,symbol_name\n'
+
+    def write_csv(self, body, header=None):
+        f = tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False, encoding='utf-8')
+        f.write((self.HEADER if header is None else header) + body)
+        f.close()
+        self.addCleanup(os.remove, f.name)
+        return f.name
+
+    def run_import(self, path, *args):
+        call_command('import_parties', path, *args, stdout=StringIO())
+
+    def test_adds_parties(self):
+        path = self.write_csv('1,नेपाली कांग्रेस,Nepali Congress,NC,Tree\n2,राष्ट्रिय दल,,,\n')
+        self.run_import(path)
+        congress = Party.objects.get(ecn_registration_number='1')
+        self.assertEqual((congress.name, congress.name_ne, congress.abbreviation, congress.symbol_name),
+                         ('Nepali Congress', 'नेपाली कांग्रेस', 'NC', 'Tree'))
+        # No English name: falls back to the Nepali name.
+        self.assertEqual(Party.objects.get(ecn_registration_number='2').name, 'राष्ट्रिय दल')
+
+    def test_rerun_updates_in_place_and_keeps_admin_edits(self):
+        path = self.write_csv('1,नेपाली कांग्रेस,Nepali Congress,NC,Tree\n')
+        self.run_import(path)
+        Party.objects.filter(ecn_registration_number='1').update(colour='#1A7F37')
+        self.run_import(self.write_csv('1,नेपाली कांग्रेस,Nepali Congress,NC,Big Tree\n'))
+        self.assertEqual(Party.objects.count(), 1)
+        party = Party.objects.get()
+        self.assertEqual((party.symbol_name, party.colour), ('Big Tree', '#1A7F37'))
+
+    def test_deactivate_missing_is_opt_in(self):
+        Party.objects.create(name='Merged Party', ecn_registration_number='9')
+        Party.objects.create(name='Hand-added, no number')
+        path = self.write_csv('1,नेपाली कांग्रेस,Nepali Congress,NC,Tree\n')
+        self.run_import(path)
+        self.assertEqual(Party.objects.get(ecn_registration_number='9').status, ACTIVE)
+        self.run_import(path, '--deactivate-missing')
+        self.assertEqual(Party.objects.get(ecn_registration_number='9').status, INACTIVE)
+        self.assertEqual(Party.objects.get(name='Hand-added, no number').status, ACTIVE)
+
+    def test_dry_run_saves_nothing(self):
+        self.run_import(self.write_csv('1,नेपाली कांग्रेस,Nepali Congress,NC,Tree\n'), '--dry-run')
+        self.assertEqual(Party.objects.count(), 0)
+
+    def test_bad_csv_is_refused(self):
+        with self.assertRaisesMessage(CommandError, 'missing column'):
+            self.run_import(self.write_csv('1,x\n', header='number,name\n'))
+        with self.assertRaisesMessage(CommandError, 'appears twice'):
+            self.run_import(self.write_csv('1,क,,,\n1,ख,,,\n'))
+        with self.assertRaisesMessage(CommandError, 'name_ne is empty'):
+            self.run_import(self.write_csv('3,,English Only,,\n'))
+        self.assertEqual(Party.objects.count(), 0)

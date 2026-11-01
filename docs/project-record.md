@@ -19,7 +19,11 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Phase 2: task 10 (import parties from the Election Commission website), in [spec.md](spec.md) section 5.
+- Task 10 in progress: import code and tests are committed. Suman approved the download and the PDF was downloaded
+  (14 pages) to the session's scratch folder, which is temporary, so download it again. Left: read the PDF (this
+  computer has no PDF renderer; a PyMuPDF install in a scratch venv was cut off when the session ended), write
+  `election/party/data/ecn_parties_2083-01-30.csv`, show it to Suman, then run `import_parties` and
+  `add_parties_to_election`.
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -60,3 +64,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   only one active election per level is allowed. It lists its parties; Party still links to nothing. A migration
   creates "Local Level Election 2027" (active, voting closed, date blank until Suman confirms). Read-only
   `/api/elections/` shows active elections with their active parties, alphabetically. 18 tests pass.
+- **1 November 2026:** Task 10 (in progress): the Election Commission publishes its registered party list only as
+  a PDF (https://election.gov.np/np/page/registered-political-parties-updated-list, list to 30 Baisakh 2083,
+  updated 13 May 2026). Added `import_parties <csv>` in the party app (matches on ECN registration number, safe to
+  rerun, keeps admin edits, `--deactivate-missing` for merged or dissolved parties, `--dry-run`) and
+  `add_parties_to_election` in the elections app, so Party still depends on nothing. 24 tests pass.
+- **1 November 2026:** Task 10 continued: Suman approved downloading the party list PDF (14 pages). Reading it
+  stopped when the session ended, before any parties were imported. Committed the import code so nothing is lost.

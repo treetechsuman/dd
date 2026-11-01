@@ -47,3 +47,16 @@ class ElectionApiTests(APITestCase):
     def test_writes_are_refused(self):
         self.assertEqual(self.client.post('/api/elections/', {'name': 'Fake'}).status_code, 405)
         self.assertEqual(self.client.patch(f'/api/elections/{self.election.pk}/', {'voting_open': True}).status_code, 405)
+
+
+class AddPartiesToElectionTests(TestCase):
+    def test_adds_active_parties_to_active_local_election_and_is_rerunnable(self):
+        from io import StringIO
+        from django.core.management import call_command
+        Party.objects.create(name='Nepali Congress')
+        Party.objects.create(name='CPN (UML)')
+        Party.objects.create(name='Old Merged Party', status=INACTIVE)
+        call_command('add_parties_to_election', stdout=StringIO())
+        call_command('add_parties_to_election', stdout=StringIO())
+        election = Election.objects.get(name='Local Level Election 2027')
+        self.assertEqual(sorted(p.name for p in election.parties.all()), ['CPN (UML)', 'Nepali Congress'])
