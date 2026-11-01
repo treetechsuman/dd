@@ -8,5 +8,5 @@ class PartySerializer(serializers.ModelSerializer):
         model = Party
         fields = (
             'id', 'name', 'name_ne', 'abbreviation', 'ecn_registration_number',
-            'symbol_name', 'colour', 'website', 'description',
+            'symbol_name', 'symbol_image', 'colour', 'website', 'description',
         )

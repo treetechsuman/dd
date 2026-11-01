@@ -12,7 +12,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Landing page `/` | Mobile-first: menu with sample links, live numbers, province map with information panel, placeholders for voting and results |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
-| Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083) |
+| Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
 | Voting app | Anonymous voters, one changeable vote per election, change history; no votes yet (voting closed) |
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
@@ -21,7 +21,8 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Task 11 done (not committed), waiting on Suman's review. Next: task 12, the vote page.
+- Task 12 done (not committed), waiting on Suman's review. Next: task 13 (cookie so the same phone changes its vote).
+- Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
@@ -124,3 +125,16 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   counts) or has a future birth date, or the party isn't standing or is inactive; picking the same party again
   saves nothing. Admin pages are view-only. Includes a missing address migration (0005, only records the
   existing related names; no database change). 35 tests pass.
+- **2 November 2026:** Task 12: vote page at `/vote/`, mobile-first, in three steps: home area in Nepal (province,
+  district, local unit dropdowns; "living abroad? choose where you're from"), date of birth (AD; 18 or over), and
+  the party (all parties alphabetically, with a search by Nepali or English name or symbol). Saves through
+  `cast_vote()` and shows a thank-you page. While voting is closed (as now) the form shows a notice and can't be
+  sent. The landing page and vote page now share `site_base.html` (menu and footer); the landing's Vote buttons
+  go to `/vote/`. A test caught that an empty submission showed no errors; fixed. 42 tests pass.
+- **2 November 2026:** Party symbols on the vote page (Suman asked). Cut the 134 symbol pictures out of the Election
+  Commission PDF one page at a time at low priority (party 13 has no symbol in the list), checked every page on a
+  contact sheet, and saved them as `election/party/static/party/symbols/<registration number>.png` in greyscale
+  (741 KB in all; the page loads each only when it scrolls into view). The scan is slightly tilted, so the cropping
+  finds each table line twice (left column, then the symbol column). New `Party.symbol_image` field (migration
+  0002) and `link_party_symbols` command (safe to rerun). One symbol (219, the wheel) fills its cell in the scan, so
+  its edges touch the crop. 43 tests pass.

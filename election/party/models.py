@@ -40,6 +40,11 @@ class Party(models.Model):
         help_text='Registration number on the Election Commission of Nepal list.',
     )
     symbol_name = models.CharField(max_length=100, blank=True, help_text='Election symbol, for example "Tree".')
+    symbol_image = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text='Static path of the symbol picture, for example party/symbols/38.png. Set by link_party_symbols.',
+    )
     colour = models.CharField(
         max_length=7,
         blank=True,

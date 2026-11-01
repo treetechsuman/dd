@@ -113,3 +113,14 @@ class ImportPartiesTests(TestCase):
         with self.assertRaisesMessage(CommandError, 'name_ne is empty'):
             self.run_import(self.write_csv('3,,English Only,,\n'))
         self.assertEqual(Party.objects.count(), 0)
+
+
+class LinkPartySymbolsTests(TestCase):
+    def test_links_existing_pictures_and_clears_missing_ones(self):
+        congress = Party.objects.create(name='Nepali Congress', ecn_registration_number='38')
+        no_picture = Party.objects.create(name='Party 13', ecn_registration_number='13', symbol_image='old.png')
+        call_command('link_party_symbols', stdout=StringIO())
+        congress.refresh_from_db()
+        no_picture.refresh_from_db()
+        self.assertEqual(congress.symbol_image, 'party/symbols/38.png')
+        self.assertEqual(no_picture.symbol_image, '')
