@@ -43,6 +43,10 @@ class Command(BaseCommand):
         parser.add_argument('--dry-run', action='store_true', help='Report changes without saving them.')
 
     def handle(self, *args, **options):
+        # Party names are Nepali; a Windows console's default code page can't print them.
+        if hasattr(self.stdout._out, 'reconfigure'):
+            self.stdout._out.reconfigure(encoding='utf-8', errors='replace')
+
         rows = self.read_rows(options['csv_path'])
 
         created = updated = unchanged = 0

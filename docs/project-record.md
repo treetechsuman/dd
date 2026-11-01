@@ -11,19 +11,15 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
-| Party app | Switched on: self-contained model, admin, read-only `/api/parties/`, 7 tests. No parties loaded yet |
-| Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists (date blank, voting closed) |
+| Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083) |
+| Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
 | Deploy | Paused: host and database not chosen |
 
 ## Open items
 
-- Task 10 in progress: import code and tests are committed. Suman approved the download and the PDF was downloaded
-  (14 pages) to the session's scratch folder, which is temporary, so download it again. Left: read the PDF (this
-  computer has no PDF renderer; a PyMuPDF install in a scratch venv was cut off when the session ended), write
-  `election/party/data/ecn_parties_2083-01-30.csv`, show it to Suman, then run `import_parties` and
-  `add_parties_to_election`.
+- Phase 3 next: task 11 (Voter and Vote models), in [spec.md](spec.md) section 5.
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -71,3 +67,12 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   `add_parties_to_election` in the elections app, so Party still depends on nothing. 24 tests pass.
 - **1 November 2026:** Task 10 continued: Suman approved downloading the party list PDF (14 pages). Reading it
   stopped when the session ended, before any parties were imported. Committed the import code so nothing is lost.
+- **2 November 2026:** Task 10: read the Election Commission PDF (a scan, 14 pages) one page at a time at low
+  priority, after the computer crashed the first time. Wrote all 135 registered parties to
+  `election/party/data/ecn_parties_2083-01-30.csv`: registration number, Nepali name and symbol only (no phones,
+  emails or names of office-holders). A dry run would add all 135. `import_parties` now prints in UTF-8 so Nepali
+  names don't crash the Windows console.
+- **2 November 2026:** Task 10 done, finishing Phase 2: Suman checked the CSV and approved the import.
+  `import_parties` added all 135 parties and `add_parties_to_election` put them in Local Level Election 2027; a
+  second run changed nothing. `/api/parties/` and `/api/elections/` list all 135 in Nepali alphabetical order.
+  On another computer, run both commands after `migrate`.

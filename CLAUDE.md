@@ -36,6 +36,8 @@ copy .env.example .env    (first time only; it sets DJANGO_DEBUG=True)
 py manage.py migrate
 py manage.py seedaddress
 py manage.py import_boundaries
+py manage.py import_parties party/data/ecn_parties_2083-01-30.csv
+py manage.py add_parties_to_election
 py manage.py runserver
 py manage.py test         (run the tests)
 ```
