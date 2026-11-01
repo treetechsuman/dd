@@ -89,7 +89,7 @@ Each task should be small enough to finish, test and commit on its own.
 4. Move `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and database settings into environment variables (a `.env` file not committed to git, plus `.env.example`).
 5. Make the REST API read-only (it is currently writable by anyone) and add a `?district=` filter on municipalities for the address picker.
 6. Fix the 16 missing municipality boundaries (mostly spelling differences from the boundary file).
-7. Add the 3 missing local units (750 in the data vs 753 official): Kakani and Tadi (Nuwakot) and Rambha (Palpa), found by comparing with the boundary file, which has all 753.
+7. Add the 3 missing local units (750 in the data vs 753 official): Kakani and Tadi (Nuwakot) and Rambha (Palpa), found by comparing with the boundary file, which has all 753. Done 1 November 2026 (`add_missing_local_units`).
 
 ### Phase 2: Parties and election
 8. Switch on the Party app: migrations, admin, API endpoint.

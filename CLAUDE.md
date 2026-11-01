@@ -16,7 +16,7 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/manage.py` | Run every Django command from `election/` |
 | `election/election/` | Settings and the root `urls.py`: `/` hello, `/address/` map, `/api/` REST, `/admin/` |
 | `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); map page and static JS (`functions.js`, `mymap.js`) |
-| `election/address/management/commands/` | `seedaddress` (loads `address.json`), `fix_address_json`, `import_boundaries` |
+| `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries` |
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | `Party` model. **Not yet in `INSTALLED_APPS`** and has no URLs |
 | `election/hello/` | Placeholder home page |

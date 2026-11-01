@@ -3303,6 +3303,24 @@
                             "2",
                             "3"
                         ]
+                    },
+                    {
+                        "name": "Kakani Rural Municipality",
+                        "coordinate": "",
+                        "wards": [
+                            "1",
+                            "2",
+                            "3"
+                        ]
+                    },
+                    {
+                        "name": "Tadi Rural Municipality",
+                        "coordinate": "",
+                        "wards": [
+                            "1",
+                            "2",
+                            "3"
+                        ]
                     }
                 ]
             },
@@ -5242,6 +5260,15 @@
                     },
                     {
                         "name": "Rampur Municipality",
+                        "coordinate": "",
+                        "wards": [
+                            "1",
+                            "2",
+                            "3"
+                        ]
+                    },
+                    {
+                        "name": "Rambha Rural Municipality",
                         "coordinate": "",
                         "wards": [
                             "1",

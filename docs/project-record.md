@@ -6,8 +6,8 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 | Area | State |
 |---|---|
-| Address data | 7 provinces, 77 districts, 750 municipalities (official 753: missing Kakani and Tadi in Nuwakot, Rambha in Palpa) |
-| Boundaries | All provinces, districts and 750 of 750 municipalities. The boundary file has all 753 units |
+| Address data | 7 provinces, 77 districts, 753 local units (the official count) |
+| Boundaries | All provinces, districts and 753 of 753 local units |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
@@ -18,7 +18,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Phase 1 housekeeping, task 7 in [spec.md](spec.md) section 5 (add Kakani, Tadi and Rambha).
+- Phase 2, starting with task 8 (switch on the Party app) in [spec.md](spec.md) section 5.
 - Waiting on Suman: local election date, party list source, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -45,3 +45,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   Parbati Kunda = Amachodingmo, Kanda = SaiPaal); all 750 municipalities now have a boundary and the map draws 834
   shapes. Solukhumbu, Manang and Mustang were paired by location; the rest by elimination within the district.
   The same comparison found the 3 missing local units: Kakani and Tadi (Nuwakot), Rambha (Palpa).
+- **1 November 2026:** Task 7, finishing Phase 1: new command `add_missing_local_units` adds Kakani, Tadi and
+  Rambha to `address.json` and the database (safe to rerun). With `import_boundaries`, all 753 local units now have
+  a boundary; Nuwakot has 12 and Palpa 10; the map draws 837 shapes. On another computer with an existing
+  database, run `add_missing_local_units` then `import_boundaries`; a fresh setup gets them from `seedaddress`.
