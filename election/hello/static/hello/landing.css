@@ -86,3 +86,24 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 
 /* Footer */
 .dd-footer { background: var(--dd-navy); color: rgba(255, 255, 255, .75); padding: 1.5rem 0; font-size: .9rem; }
+
+/* Vote page */
+.dd-vote { max-width: 40rem; }
+.dd-vote-step { background: #fff; border: 1px solid var(--dd-line); border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; }
+.dd-vote-step legend { font-size: 1.15rem; font-weight: 700; margin-bottom: .5rem; }
+.dd-vote-step legend b {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.8rem; height: 1.8rem; border-radius: 50%;
+    background: var(--dd-navy); color: #fff; font-size: .95rem; margin-right: .4rem;
+}
+.dd-party-list { max-height: 26rem; overflow-y: auto; border: 1px solid var(--dd-line); border-radius: .5rem; }
+.dd-party { display: grid; grid-template-columns: auto 56px 1fr; gap: 0 .75rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--dd-line); cursor: pointer; }
+.dd-party:last-of-type { border-bottom: 0; }
+.dd-party input { width: 1.25rem; height: 1.25rem; }
+.dd-party-img { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: .35rem; }
+.dd-party-img-none { display: flex; align-items: center; justify-content: center; color: var(--dd-muted); border: 1px dashed var(--dd-line); }
+.dd-party-text { display: flex; flex-direction: column; }
+.dd-party-name { font-weight: 600; }
+.dd-party-symbol { font-size: .85rem; color: var(--dd-muted); }
+.dd-party:has(input:checked) { background: #eaf1fb; }
+#partyNone { padding: .75rem 1rem; }

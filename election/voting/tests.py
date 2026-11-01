@@ -104,3 +104,75 @@ class CastVoteTests(TestCase):
         with self.assertRaises(IntegrityError):
             Vote.objects.create(voter=self.voter, election=self.election, party=self.uml,
                                 municipality=self.mechinagar)
+
+
+class VotePageTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        province = Province.objects.create(name='Koshi Province', display_order=1)
+        district = District.objects.create(province=province, name='Jhapa', display_order=1)
+        cls.unit = Municipality.objects.create(district=district, name='Mechinagar', display_order=1)
+        cls.election = Election.objects.get(name='Local Level Election 2027')
+        cls.congress = Party.objects.create(name='Nepali Congress', name_ne='नेपाली कांग्रेस', symbol_name='रूख',
+                                            symbol_image='party/symbols/38.png')
+        cls.uml = Party.objects.create(name='CPN (UML)')
+        cls.election.parties.add(cls.congress, cls.uml)
+
+    def setUp(self):
+        self.client.defaults['HTTP_HOST'] = 'localhost'
+
+    def open_voting(self):
+        self.election.voting_open = True
+        self.election.save()
+
+    def post(self, **overrides):
+        data = {'municipality': self.unit.pk, 'date_of_birth': '1990-05-01', 'party': self.congress.pk}
+        data.update(overrides)
+        return self.client.post('/vote/', data)
+
+    def test_page_lists_places_and_parties(self):
+        response = self.client.get('/vote/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'home area in Nepal')
+        self.assertContains(response, 'Mechinagar')        # in the place list sent with the page
+        self.assertContains(response, 'नेपाली कांग्रेस')
+        self.assertContains(response, 'party/symbols/38.png')  # symbol picture
+
+    def test_closed_voting_shows_notice_and_saves_nothing(self):
+        response = self.client.get('/vote/')
+        self.assertContains(response, 'Voting is not open yet')
+        response = self.post()
+        self.assertContains(response, 'Voting is not open')
+        self.assertEqual((Voter.objects.count(), Vote.objects.count()), (0, 0))
+
+    def test_valid_vote_is_saved_and_thanks_page_shows_it(self):
+        self.open_voting()
+        response = self.post()
+        self.assertRedirects(response, '/vote/done/')
+        vote = Vote.objects.get()
+        self.assertEqual((vote.party, vote.municipality), (self.congress, self.unit))
+        done = self.client.get('/vote/done/')
+        self.assertContains(done, 'Nepali Congress')
+        self.assertContains(done, 'Mechinagar, Jhapa')
+
+    def test_under_18_is_refused_and_no_voter_is_kept(self):
+        self.open_voting()
+        response = self.post(date_of_birth=f'{date.today().year - 10}-01-01')
+        self.assertContains(response, '18 or over')
+        self.assertEqual(Voter.objects.count(), 0)
+
+    def test_missing_fields_show_messages(self):
+        self.open_voting()
+        response = self.client.post('/vote/', {})
+        for message in ('Choose your local unit.', 'Enter your date of birth.', 'Pick a party.'):
+            self.assertContains(response, message)
+
+    def test_party_not_standing_is_refused(self):
+        self.open_voting()
+        other = Party.objects.create(name='Not Standing')
+        response = self.post(party=other.pk)
+        self.assertContains(response, 'Pick a party from the list.')
+        self.assertEqual(Vote.objects.count(), 0)
+
+    def test_done_page_without_a_vote_goes_back_to_the_form(self):
+        self.assertRedirects(self.client.get('/vote/done/'), '/vote/')

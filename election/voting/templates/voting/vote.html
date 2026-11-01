@@ -1,0 +1,106 @@
+{% extends "hello/site_base.html" %}
+{% load static %}
+
+{% block title %}Vote · Digital Democracy Nepal{% endblock %}
+
+{% block content %}
+<section class="container dd-section dd-vote">
+    <h1 class="h2">Vote</h1>
+    {% if election %}
+    <p class="text-muted mb-1">{{ election.name }}{% if election.election_date %} · {{ election.election_date|date:"j F Y" }}{% endif %}</p>
+    <p class="small text-muted">Not official voting. One vote each; you can change it any time.</p>
+    {% endif %}
+
+    {% if not election %}
+        <div class="alert alert-secondary">There is no election to vote in right now.</div>
+    {% else %}
+        {% if not election.voting_open %}
+        <div class="alert alert-warning" role="status">
+            <b>Voting is not open yet.</b> You can look through the form; voting opens soon.
+        </div>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>
+        {% endif %}
+
+        <form method="post" novalidate id="voteForm">
+            {% csrf_token %}
+
+            <!-- 1. Home area in Nepal -->
+            <fieldset class="dd-vote-step">
+                <legend><b>1</b> Your home area in Nepal</legend>
+                <p class="small text-muted">Living abroad? Choose where you're from in Nepal, not where you live now.</p>
+                <div class="mb-3">
+                    <label for="province" class="form-label">Province</label>
+                    <select id="province" class="form-select form-select-lg" required>
+                        <option value="">Choose a province</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="district" class="form-label">District</label>
+                    <select id="district" class="form-select form-select-lg" required disabled>
+                        <option value="">Choose a province first</option>
+                    </select>
+                </div>
+                <div class="mb-1">
+                    <label for="id_municipality" class="form-label">Local unit (municipality or rural municipality)</label>
+                    <select id="id_municipality" name="municipality"
+                            class="form-select form-select-lg{% if form.municipality.errors %} is-invalid{% endif %}"
+                            required disabled data-selected="{{ form.municipality.value|default_if_none:'' }}">
+                        <option value="">Choose a district first</option>
+                    </select>
+                    {% for e in form.municipality.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                </div>
+            </fieldset>
+
+            <!-- 2. Date of birth -->
+            <fieldset class="dd-vote-step">
+                <legend><b>2</b> Your date of birth</legend>
+                <label for="id_date_of_birth" class="form-label">Date of birth (AD)</label>
+                <input type="date" id="id_date_of_birth" name="date_of_birth" required
+                       class="form-control form-control-lg{% if form.date_of_birth.errors %} is-invalid{% endif %}"
+                       value="{{ form.date_of_birth.value|default_if_none:'' }}">
+                {% for e in form.date_of_birth.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                <p class="small text-muted mt-2 mb-0">You must be 18 or over. We only use this to check your age.</p>
+            </fieldset>
+
+            <!-- 3. Party -->
+            <fieldset class="dd-vote-step">
+                <legend><b>3</b> The party you would vote for</legend>
+                <p class="small text-muted">All {{ parties|length }} parties in alphabetical order. Search by name or symbol.</p>
+                <input type="search" id="partySearch" class="form-control form-control-lg mb-2"
+                       placeholder="Search parties" aria-label="Search parties" autocomplete="off">
+                {% for e in form.party.errors %}<div class="invalid-feedback d-block mb-2">{{ e }}</div>{% endfor %}
+                <div class="dd-party-list" id="partyList" role="radiogroup" aria-label="Parties">
+                    {% for party in parties %}
+                    <label class="dd-party" data-search="{{ party.name|lower }} {{ party.name_ne|lower }} {{ party.symbol_name|lower }} {{ party.abbreviation|lower }}">
+                        <input type="radio" name="party" value="{{ party.pk }}"
+                               {% if form.party.value|stringformat:"s" == party.pk|stringformat:"s" %}checked{% endif %}>
+                        {% if party.symbol_image %}
+                        <img class="dd-party-img" src="{% static party.symbol_image %}" alt="" loading="lazy" width="56" height="56">
+                        {% else %}
+                        <span class="dd-party-img dd-party-img-none" aria-hidden="true">—</span>
+                        {% endif %}
+                        <span class="dd-party-text">
+                            <span class="dd-party-name">{{ party.name_ne|default:party.name }}</span>
+                            {% if party.symbol_name %}<span class="dd-party-symbol">Symbol: {{ party.symbol_name }}</span>{% endif %}
+                        </span>
+                    </label>
+                    {% endfor %}
+                    <p id="partyNone" class="text-muted small d-none mb-0">No party matches your search.</p>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100" {% if not election.voting_open %}disabled{% endif %}>
+                {% if election.voting_open %}Submit my vote{% else %}Voting not open yet{% endif %}
+            </button>
+        </form>
+    {% endif %}
+</section>
+{{ places|json_script:"ddPlaces" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'voting/vote.js' %}?v=1"></script>
+{% endblock %}

@@ -1,37 +1,11 @@
+{% extends "hello/site_base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Digital Democracy Nepal</title>
-    <meta name="description" content="A continuous, neutral record of what Nepali people want, at every level of government. Not official voting.">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-    <link rel="stylesheet" href="{% static 'hello/landing.css' %}?v=6">
-</head>
-<body id="top">
 
-<!-- Menu: collapses behind a button on phones -->
-<nav class="navbar navbar-expand-lg navbar-dark dd-nav sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-semibold" href="#top">
-            <span class="dd-logo" aria-hidden="true">◆</span> Digital Democracy
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
-                aria-controls="mainMenu" aria-expanded="false" aria-label="Open menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainMenu">
-            <ul class="navbar-nav ms-auto">
-                {% for item in menu %}
-                <li class="nav-item"><a class="nav-link" href="{{ item.url }}">{{ item.name }}</a></li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-</nav>
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+{% endblock %}
 
+{% block content %}
 <!-- Hero -->
 <header class="dd-hero">
     <div class="container">
@@ -40,7 +14,7 @@
         <p class="dd-lead">A neutral, live record of what Nepali people want, at home or abroad, for every local unit in Nepal.
             One vote each, and you can change it any time.</p>
         <div class="d-flex flex-wrap gap-2">
-            <a href="#vote" class="btn btn-light btn-lg">Vote</a>
+            <a href="/vote/" class="btn btn-light btn-lg">Vote</a>
             <a href="#map" class="btn btn-outline-light btn-lg">See the map</a>
         </div>
         <p class="dd-note">Not official voting. Results are an unverified test.</p>
@@ -100,15 +74,14 @@
 <!-- How it works -->
 <section id="vote" class="dd-band">
     <div class="container dd-section">
-        <h2>How voting will work</h2>
-        <p class="text-muted">The vote page is being built. This is how it will work.</p>
+        <h2>How voting works</h2>
         <div class="row g-3">
             <div class="col-md-3 col-6"><div class="dd-step"><b>1</b>Choose your home area in Nepal: province, district, local unit. Living abroad? Choose where you're from in Nepal.</div></div>
             <div class="col-md-3 col-6"><div class="dd-step"><b>2</b>Enter your date of birth. You must be 18 or over.</div></div>
             <div class="col-md-3 col-6"><div class="dd-step"><b>3</b>Pick the party you would vote for.</div></div>
             <div class="col-md-3 col-6"><div class="dd-step"><b>4</b>Change your vote any time from the same phone.</div></div>
         </div>
-        <button class="btn btn-primary btn-lg mt-4" disabled>Vote (coming soon)</button>
+        <a href="/vote/" class="btn btn-primary btn-lg mt-4">Go to the vote page</a>
     </div>
 </section>
 
@@ -159,16 +132,9 @@
         </div>
     </div>
 </section>
+{% endblock %}
 
-<footer class="dd-footer">
-    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-        <span>© Digital Democracy · run by PonteWise</span>
-        <span>Not official voting. Not affiliated with the Election Commission of Nepal.</span>
-    </div>
-</footer>
-
+{% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous"></script>
 <script src="{% static 'hello/landing.js' %}?v=5"></script>
-</body>
-</html>
+{% endblock %}
