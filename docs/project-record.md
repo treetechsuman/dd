@@ -11,15 +11,16 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
-| Party app | Model only; not in `INSTALLED_APPS`, no table, pages or API |
+| Party app | Switched on: self-contained model, admin, read-only `/api/parties/`, 7 tests. No parties loaded yet |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
 | Deploy | Paused: host and database not chosen |
 
 ## Open items
 
-- Phase 2, starting with task 8 (switch on the Party app) in [spec.md](spec.md) section 5.
-- Waiting on Suman: local election date, party list source, minimum votes before a unit's result shows, host and
+- Phase 2: task 9 (Election model), then task 10 (import parties from the Election Commission website), in
+  [spec.md](spec.md) section 5.
+- Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
 ## Log
@@ -49,3 +50,8 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   Rambha to `address.json` and the database (safe to rerun). With `import_boundaries`, all 753 local units now have
   a boundary; Nuwakot has 12 and Palpa 10; the map draws 837 shapes. On another computer with an existing
   database, run `add_missing_local_units` then `import_boundaries`; a fresh setup gets them from `seedaddress`.
+- **1 November 2026:** Task 8: switched on the Party app as a self-contained module (Suman asked for it to be as
+  modular as possible): Party links to nothing, has its own admin, serializer, read-only `/api/parties/` (active
+  parties only, always alphabetical) and 7 tests. Fields: English and Nepali name, abbreviation, ECN registration
+  number, symbol name, map colour, website, status. The unused `display_order` was dropped, so no hand-set order
+  can favour a party. Suman confirmed the party list comes from the Election Commission of Nepal website.

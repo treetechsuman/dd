@@ -67,7 +67,7 @@ Kept in `docs/project-record.md` (checked against the code on 1 November 2026).
 A starting point. Adjust to fit the existing code.
 
 - **Election**: name, level (`local` for now), election date, `is_active`, `voting_open`, `results_public` (switch to hide results if Election Commission rules require it during the election period).
-- **Party** (existing model): switch on the app, load parties for the local election. Optionally link which parties stand in which local unit (many-to-many); if that data isn't available, show the same national list everywhere for Version 1.
+- **Party** (`party` app, built 1 November 2026): name, Nepali name, abbreviation, ECN registration number, symbol name, map colour, website, description, status. The app is self-contained (Suman: "make Party as modular as possible"): Party links to nothing, and other apps link to it. Which parties stand in an election, or in which local unit, belongs to the elections app, not to Party. If per-unit data isn't available, show the same national list everywhere for Version 1.
 - **Voter** (anonymous): random UUID, municipality (FK), date of birth, created/updated timestamps. No name, no phone.
 - **Vote**: voter (one active vote per voter per election), election, party, municipality (copied from the voter for fast counting), created/updated timestamps. Keep a simple history of changes (old party, new party, time) so trends can be shown later.
 - **OfficialResult** (Phase 4): election, municipality, winning party for mayor/chair, plus any vote counts available. Used for the comparison.
@@ -92,9 +92,9 @@ Each task should be small enough to finish, test and commit on its own.
 7. Add the 3 missing local units (750 in the data vs 753 official): Kakani and Tadi (Nuwakot) and Rambha (Palpa), found by comparing with the boundary file, which has all 753. Done 1 November 2026 (`add_missing_local_units`).
 
 ### Phase 2: Parties and election
-8. Switch on the Party app: migrations, admin, API endpoint.
+8. Switch on the Party app: migrations, admin, API endpoint. Done 1 November 2026.
 9. Add the Election model and create the upcoming local election in admin.
-10. Load the party list for the local election (from a CSV or admin entry). Optionally map parties to local units.
+10. Load the party list for the local election from the Election Commission of Nepal website (Suman, 1 November 2026), through an import command so it can be refreshed. Optionally map parties to local units.
 
 ### Phase 3: Voting
 11. Add Voter and Vote models (plus vote history).
@@ -169,7 +169,7 @@ Each task should be small enough to finish, test and commit on its own.
 ## 8. Open questions for Suman
 
 - Confirm the local election date.
-- Source for the party list (and which parties stand in which local unit).
+- ~~Source for the party list~~: the Election Commission of Nepal website (answered 1 November 2026). Still open: which parties stand in which local unit.
 - Minimum number of votes before a local unit's result is shown.
 - Hosting and database choice.
 - Election Commission rules on publishing poll results.

@@ -6,5 +6,6 @@ urlpatterns = [
     path('', include('hello.urls')),
     path('address/', include('address.urls')),
     path('api/', include('myapi.urls')),
+    path('api/', include('party.urls')),
     path('admin/', admin.site.urls),
 ]

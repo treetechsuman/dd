@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'address.apps.AddressConfig',
     'myapi.apps.MyapiConfig',
+    'party.apps.PartyConfig',
     'hello',
     'rest_framework',
 ]
