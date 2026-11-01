@@ -31,6 +31,7 @@ shapely and can't run `import_boundaries`.
 ```
 env_new\Scripts\activate
 cd election
+copy .env.example .env    (first time only; it sets DJANGO_DEBUG=True)
 py manage.py migrate
 py manage.py seedaddress
 py manage.py import_boundaries
@@ -44,10 +45,10 @@ run again. Ward boundaries are out of scope because there is no data source for 
 
 - `election/requirements.txt` pins the direct dependencies at the versions `env_new` runs. Keep it in step when
   you install or upgrade a package.
-- The database is SQLite (`election/db.sqlite3`). A commented-out MySQL config in `settings.py` is meant for
-  cPanel hosting.
-- `settings.py` has `DEBUG = True` and a hard-coded insecure `SECRET_KEY`. That is fine for local work. Move
-  both to environment variables before anything is deployed.
+- Settings come from environment variables or `election/.env` (git-ignored; names in `election/.env.example`):
+  `DJANGO_DEBUG` (default False), `DJANGO_SECRET_KEY` (required when debug is off), `DJANGO_ALLOWED_HOSTS`, and
+  `DB_ENGINE` = `sqlite` (default, `election/db.sqlite3`) or `mysql` with `DB_NAME`/`DB_USER`/`DB_PASSWORD`/`DB_HOST`/`DB_PORT`.
+  Without a `.env`, Django refuses to start, which is intended. Never open, print or commit `.env`.
 - **Repository hygiene:** virtual environments, `.pyc` files, `*.sqlite3` and `.env` are git-ignored. They
   were removed from tracking on 17 October 2026 but remain in older commits. Ask Suman before any history
   rewrite. A fresh clone has no database, so run `migrate`, `seedaddress` and `import_boundaries`.

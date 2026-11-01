@@ -12,13 +12,13 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. **Writable by anyone** (no permissions set) |
 | Party app | Model only; not in `INSTALLED_APPS`, no table, pages or API |
-| Settings | `SECRET_KEY` and `DEBUG = True` hard-coded; SQLite; `ALLOWED_HOSTS` empty |
+| Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
 | Deploy | Paused: host and database not chosen |
 
 ## Open items
 
-- Phase 1 housekeeping, tasks 4 to 7 in [spec.md](spec.md) section 5.
+- Phase 1 housekeeping, tasks 5 to 7 in [spec.md](spec.md) section 5.
 - Waiting on Suman: local election date, party list source, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -34,3 +34,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   PyMySQL 1.0.2 and shapely 2.1.2. Checked with a clean install and `manage.py check`.
 - **1 November 2026:** Task 3: `base.html` now loads the Bootstrap 5.1.3 script bundle (was 4.6.1), matching the
   styles. Checked: the phone menu button opens and closes, the map draws all 818 shapes, the side list expands.
+- **1 November 2026:** Task 4: `settings.py` reads `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and
+  `DB_*` from the environment or `election/.env` (python-dotenv 1.2.4). Debug defaults to off; without a key and
+  with debug off, Django refuses to start. Added `.env.example`; a local `.env` turns debug on. The old key is
+  no longer used, but it is still in git history, so any server must use a new one.
