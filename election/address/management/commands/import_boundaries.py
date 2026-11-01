@@ -70,6 +70,27 @@ MUNICIPALITY_NAME_ALIASES = {
     ("bajura", "chhededaha"): "khaptad chhededaha",
     ("bajura", "swami kartik"): "swami kartik khaapar",
     ("doti", "bogtan"): "bogtan foodsil",
+    # Added 1 November 2026. The KML uses older names or spellings for these 16
+    # units. Each district had the same unit count in the KML and the DB, with
+    # exactly one unmatched unit on each side (so the pair is certain), except
+    # Solukhumbu, Manang and Mustang, which were paired by centroid location
+    # (e.g. southern "Dudhkaushika" is Thulung Dudhkoshi, around Mukli).
+    ("bhojpur", "tyamkemaiyung"): "temkemaiyung",
+    ("solukhumbu", "dudhkaushika"): "thulung dudhkoshi",
+    ("solukhumbu", "dudhkoshi"): "maapya dudhkoshi",
+    ("khotang", "lamidanda"): "rawa besi",
+    ("udayapur", "sunkoshi"): "limchungbung",
+    ("saptari", "belhi chapena"): "rajgadh",
+    ("nuwakot", "meghang"): "myagang",
+    ("rasuwa", "parbati kunda"): "amachodingmo",
+    ("manang", "narphu"): "narpa bhumi",
+    ("manang", "nashong"): "narshon",
+    ("manang", "neshyang"): "manang ingshyang",
+    ("mustang", "barhagaun muktikhsetra"): "waragung muktikhsetra",
+    ("mustang", "dalome"): "lo-ghekar damodarkunda",
+    ("salyan", "dhorchaur"): "siddha kumakh",
+    ("bajura", "pandav gupha"): "jagannath",
+    ("bajhang", "kanda"): "saipaal",
 }
 
 
