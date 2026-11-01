@@ -6,6 +6,12 @@
       "runtimeExecutable": "env_new/Scripts/python.exe",
       "runtimeArgs": ["election/manage.py", "runserver", "8000"],
       "port": 8000
+    },
+    {
+      "name": "django-lan",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.77&& env_new\\Scripts\\python.exe election\\manage.py runserver 0.0.0.0:8000"],
+      "port": 8000
     }
   ]
 }

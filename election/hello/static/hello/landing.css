@@ -1,0 +1,88 @@
+:root {
+    --dd-navy: #14213d;
+    --dd-blue: #1f4e8c;
+    --dd-red: #c8102e;
+    --dd-ink: #1b1f24;
+    --dd-muted: #5b6573;
+    --dd-band: #f4f6f9;
+    --dd-line: #dde2e8;
+}
+
+body { color: var(--dd-ink); background: #fff; }
+h2 { font-weight: 700; margin-bottom: .5rem; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+
+/* Menu */
+.dd-nav { background: var(--dd-navy); }
+.dd-logo { color: var(--dd-red); }
+.dd-nav .nav-link { color: rgba(255, 255, 255, .85); }
+.dd-nav .nav-link:hover, .dd-nav .nav-link:focus { color: #fff; }
+@media (max-width: 991.98px) {
+    .dd-nav .navbar-nav { padding: .5rem 0; }
+    .dd-nav .nav-link { padding: .75rem 0; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 1.05rem; }
+}
+
+/* Hero */
+.dd-hero {
+    background: linear-gradient(135deg, var(--dd-navy) 0%, var(--dd-blue) 100%);
+    color: #fff;
+    padding: 3.5rem 0 4.5rem;
+}
+.dd-kicker { text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; opacity: .8; margin-bottom: .75rem; }
+.dd-title { font-size: clamp(1.45rem, 4.2vw, 2.6rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+.dd-lead { font-size: 1.1rem; max-width: 40rem; opacity: .92; margin-bottom: 1.5rem; }
+.dd-note { font-size: .85rem; opacity: .75; margin: 1rem 0 0; }
+
+/* Key numbers */
+.dd-stats { margin-top: -2.25rem; position: relative; }
+.dd-stat {
+    background: #fff;
+    border: 1px solid var(--dd-line);
+    border-radius: .75rem;
+    padding: 1rem;
+    height: 100%;
+    color: var(--dd-muted);
+    font-size: .9rem;
+    box-shadow: 0 4px 14px rgba(20, 33, 61, .08);
+}
+.dd-stat span { display: block; font-size: 1.75rem; font-weight: 800; color: var(--dd-navy); line-height: 1.2; }
+.dd-stat .dd-stat-small { font-size: 1.1rem; padding: .3rem 0; }
+
+/* Sections */
+.dd-section { padding-top: 3rem; padding-bottom: 3rem; }
+.dd-band { background: var(--dd-band); }
+
+/* Map and information panel */
+.dd-map { height: 420px; border-radius: .75rem; border: 1px solid var(--dd-line); }
+@media (max-width: 575.98px) { .dd-map { height: 260px; } }
+.dd-map { background: #e9ecef; }
+.dd-province-label {
+    background: transparent; border: 0; box-shadow: none;
+    font-weight: 700; font-size: .8rem; color: #1b1f24; text-shadow: 0 0 3px #fff;
+}
+.dd-province-label::before { display: none; }
+/* Phones: labels collide at this size, and the legend below the map names the colours. */
+@media (max-width: 575.98px) { .dd-province-label { display: none; } }
+.dd-legend { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .9rem; }
+.dd-legend i { display: inline-block; width: .95rem; height: .95rem; border: 1px solid #222; border-radius: 2px; margin-right: .35rem; vertical-align: -2px; }
+.dd-legend .dd-legend-district { background: transparent; border: 1.5px dashed #444; }
+.dd-panel { background: var(--dd-band); border-radius: .75rem; padding: 1.25rem; height: 100%; }
+.dd-facts { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; margin-bottom: 1rem; }
+.dd-facts dt { font-weight: 400; color: var(--dd-muted); }
+.dd-facts dd { margin: 0; font-weight: 600; text-align: right; }
+
+/* Steps and cards */
+.dd-step { background: #fff; border: 1px solid var(--dd-line); border-radius: .75rem; padding: 1rem; height: 100%; }
+.dd-step b {
+    display: flex; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--dd-navy); color: #fff; margin-bottom: .6rem;
+}
+.dd-card { border: 1px solid var(--dd-line); border-radius: .75rem; padding: 1.25rem; height: 100%; }
+.dd-link { font-weight: 600; text-decoration: none; }
+.dd-badge { display: inline-block; background: #fff4e5; color: #8a4b00; border-radius: 999px; padding: .2rem .7rem; font-size: .85rem; }
+.dd-list { padding-left: 1.1rem; }
+.dd-list li { margin-bottom: .4rem; }
+
+/* Footer */
+.dd-footer { background: var(--dd-navy); color: rgba(255, 255, 255, .75); padding: 1.5rem 0; font-size: .9rem; }
