@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'address.apps.AddressConfig',
     'myapi.apps.MyapiConfig',
     'party.apps.PartyConfig',
+    'elections.apps.ElectionsConfig',
     'hello',
     'rest_framework',
 ]

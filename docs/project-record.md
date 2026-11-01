@@ -12,14 +12,14 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Switched on: self-contained model, admin, read-only `/api/parties/`, 7 tests. No parties loaded yet |
+| Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
 | Deploy | Paused: host and database not chosen |
 
 ## Open items
 
-- Phase 2: task 9 (Election model), then task 10 (import parties from the Election Commission website), in
-  [spec.md](spec.md) section 5.
+- Phase 2: task 10 (import parties from the Election Commission website), in [spec.md](spec.md) section 5.
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -55,3 +55,8 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   parties only, always alphabetical) and 7 tests. Fields: English and Nepali name, abbreviation, ECN registration
   number, symbol name, map colour, website, status. The unused `display_order` was dropped, so no hand-set order
   can favour a party. Suman confirmed the party list comes from the Election Commission of Nepal website.
+- **1 November 2026:** Task 9: new `elections` app (named so because `election` is the settings package).
+  `Election` has a level (local only for now), date, and switches for active, voting open and results public;
+  only one active election per level is allowed. It lists its parties; Party still links to nothing. A migration
+  creates "Local Level Election 2027" (active, voting closed, date blank until Suman confirms). Read-only
+  `/api/elections/` shows active elections with their active parties, alphabetically. 18 tests pass.

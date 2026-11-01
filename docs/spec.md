@@ -93,7 +93,7 @@ Each task should be small enough to finish, test and commit on its own.
 
 ### Phase 2: Parties and election
 8. Switch on the Party app: migrations, admin, API endpoint. Done 1 November 2026.
-9. Add the Election model and create the upcoming local election in admin.
+9. Add the Election model and create the upcoming local election. Done 1 November 2026: `elections` app; "Local Level Election 2027" is created by a migration, with the date blank until Suman confirms it.
 10. Load the party list for the local election from the Election Commission of Nepal website (Suman, 1 November 2026), through an import command so it can be refreshed. Optionally map parties to local units.
 
 ### Phase 3: Voting

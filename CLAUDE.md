@@ -19,6 +19,7 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries` |
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | Self-contained `Party` app (model, admin, read-only `/api/parties/`, tests). Links nothing; other apps link to it. Always alphabetical |
+| `election/elections/` | `Election` model (level, date, active / voting open / results public switches, parties). Depends only on `party`. Read-only `/api/elections/` |
 | `election/hello/` | Placeholder home page |
 | `election/information.txt` | Suman's own setup notes |
 | `images/` | Raw Nepal boundary data (GADM, local_level KML/shapefiles), read by `import_boundaries` |
