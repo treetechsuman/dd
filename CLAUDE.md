@@ -51,6 +51,6 @@ run again. Ward boundaries are out of scope because there is no data source for 
 - **Repository hygiene:** virtual environments, `.pyc` files, `*.sqlite3` and `.env` are git-ignored. They
   were removed from tracking on 17 October 2026 but remain in older commits. Ask Suman before any history
   rewrite. A fresh clone has no database, so run `migrate`, `seedaddress` and `import_boundaries`.
-- The front end uses CDN libraries (Bootstrap, jQuery, Leaflet 1.9.4) loaded in `address/templates/address/base.html`.
-  Note that it mixes Bootstrap 5.1 CSS with the Bootstrap 4.6 JS bundle.
+- The front end uses CDN libraries (Bootstrap 5.1.3, jQuery, Leaflet 1.9.4) loaded in
+  `address/templates/address/base.html`. Bump the `?v=` on the local script links when the JS changes.
 - Model changes need `py manage.py makemigrations` followed by `migrate`. Commit the migration files.

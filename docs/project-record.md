@@ -9,7 +9,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Address data | 7 provinces, 77 districts, 750 municipalities (official count is 753) |
 | Boundaries | All provinces and districts; 734 of 750 municipalities (16 missing, mostly spelling differences from the boundary file) |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
-| Map page `/address/` | Works. Bootstrap 5.1 styles with 4.6 scripts, so the phone menu button doesn't work |
+| Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. **Writable by anyone** (no permissions set) |
 | Party app | Model only; not in `INSTALLED_APPS`, no table, pages or API |
 | Settings | `SECRET_KEY` and `DEBUG = True` hard-coded; SQLite; `ALLOWED_HOSTS` empty |
@@ -18,7 +18,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Phase 1 housekeeping, tasks 3 to 7 in [spec.md](spec.md) section 5.
+- Phase 1 housekeeping, tasks 4 to 7 in [spec.md](spec.md) section 5.
 - Waiting on Suman: local election date, party list source, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -32,3 +32,5 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   using an old saved copy (bump it when the JS changes).
 - **1 November 2026:** Task 2: `election/requirements.txt` now pins Django 5.2.17, DRF 3.18.1, Faker 13.3.1,
   PyMySQL 1.0.2 and shapely 2.1.2. Checked with a clean install and `manage.py check`.
+- **1 November 2026:** Task 3: `base.html` now loads the Bootstrap 5.1.3 script bundle (was 4.6.1), matching the
+  styles. Checked: the phone menu button opens and closes, the map draws all 818 shapes, the side list expands.
