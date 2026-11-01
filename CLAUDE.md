@@ -5,6 +5,10 @@ An experimental Django project about Nepal elections. The working part so far is
 REST API. The Django project is in `election/`, and the repository root also holds the raw GIS source data
 (`images/`) and the virtual environments.
 
+**Read these first:** [docs/spec.md](docs/spec.md) describes what Digital Democracy is and gives the Version 1 plan
+(a local-election party poll; no wards in Version 1). [docs/project-record.md](docs/project-record.md) holds the
+current state, open items and log. Work one task at a time and stop after each one so Suman can review and commit.
+
 ## Layout
 
 | Path | What it is |

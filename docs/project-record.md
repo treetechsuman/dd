@@ -1,0 +1,32 @@
+# dd (Digital Democracy): project record
+
+What the product is and the Version 1 plan: [spec.md](spec.md).
+
+## Current state (checked against the code on 1 November 2026)
+
+| Area | State |
+|---|---|
+| Address data | 7 provinces, 77 districts, 750 municipalities (official count is 753) |
+| Boundaries | All provinces and districts; 734 of 750 municipalities (16 missing, mostly spelling differences from the boundary file) |
+| Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
+| Map page `/address/` | Works. Bootstrap 5.1 styles with 4.6 scripts, so the phone menu button doesn't work |
+| REST API `/api/` | Provinces, districts, municipalities. **Writable by anyone** (no permissions set) |
+| Party app | Model only; not in `INSTALLED_APPS`, no table, pages or API |
+| Settings | `SECRET_KEY` and `DEBUG = True` hard-coded; SQLite; `ALLOWED_HOSTS` empty |
+| `election/requirements.txt` | Pins Django 4.0.3 and DRF 3.13.1; `env_new` has Django 5.2.17 and DRF 3.18.1 |
+| Deploy | Paused: host and database not chosen |
+
+## Open items
+
+- Phase 1 housekeeping, tasks 2 to 7 in [spec.md](spec.md) section 5.
+- Waiting on Suman: local election date, party list source, minimum votes before a unit's result shows, host and
+  database, Election Commission rules on publishing poll results, legal advice before wide launch.
+
+## Log
+
+- **1 November 2026:** Added the Digital Democracy brief as `docs/spec.md` and started this record. Suman decided
+  wards are out of Version 1. Checked the brief against the code: found the placeholder wards and the writable API.
+- **1 November 2026:** Fixed the map drawing no shapes: `mymap.js` fetched `http://127.0.0.1:8000/api/provinces/`,
+  which the browser blocks when the page is opened as `localhost`. It now uses `/api/provinces/`. Added
+  `.claude/launch.json` to start the dev server. Added `?v=2` to the script links in `base.html` so browsers stop
+  using an old saved copy (bump it when the JS changes).

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "django",
+      "runtimeExecutable": "env_new/Scripts/python.exe",
+      "runtimeArgs": ["election/manage.py", "runserver", "8000"],
+      "port": 8000
+    }
+  ]
+}

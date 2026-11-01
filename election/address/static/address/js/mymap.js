@@ -8,7 +8,7 @@ function myMap() {
     }).addTo(map);
 
     //get data of province from backend
-    $.get("http://127.0.0.1:8000/api/provinces/", function(provinces, status){
+    $.get("/api/provinces/", function(provinces, status){
         //loop through province data
         $.each(provinces, function(key, province) {
             var provinceLabel = province.name;
