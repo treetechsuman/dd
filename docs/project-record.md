@@ -7,8 +7,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Area | State |
 |---|---|
 | Address data | 7 provinces, 77 districts, 753 local units (the official count) |
-| Boundaries | All provinces, districts and 753 of 753 local units |
+| Boundaries | All provinces, districts and 753 of 753 local units. Byas (Darchula) follows the official map of 20 May 2020, with the Kalapani-Lipulekh-Limpiyadhura area |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
+| Landing page `/` | Mobile-first: menu with sample links, live numbers, province map with information panel, placeholders for voting and results |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083) |
@@ -20,6 +21,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 ## Open items
 
 - Phase 3 next: task 11 (Voter and Vote models), in [spec.md](spec.md) section 5.
+- Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -76,3 +78,41 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   `import_parties` added all 135 parties and `add_parties_to_election` put them in Local Level Election 2027; a
   second run changed nothing. `/api/parties/` and `/api/elections/` list all 135 in Nepali alphabetical order.
   On another computer, run both commands after `migrate`.
+- **2 November 2026:** Built a landing page at `/` (Suman asked to see one before Phase 3), replacing the placeholder:
+  a phone-friendly menu with sample links (Home, Vote, Results map, Parties, About), a hero line, live numbers
+  (753 local units, 135 parties, the 2027 election), a province map that fills a phone screen with an information
+  panel, "how voting will work", placeholder cards and an About section ("not official voting"). Checked on a phone
+  size and desktop; 25 tests pass. Not added to the spec's task list; it sits outside the numbered tasks.
+- **2 November 2026:** Added a `django-lan` start option in `.claude/launch.json`: listens on the home Wi-Fi
+  (192.168.0.77:8000) so Suman can open the site on his phone on the same Wi-Fi. Development only; never use it
+  on an untrusted network.
+- **2 November 2026:** Landing page, from Suman's look on his phone: the small top line now reads "Digital Democracy"
+  (the Nepali line was removed) and the heading is one sentence, "Elections happen every five years, opinions
+  change every day.", in a smaller size, so it takes two lines on a phone instead of four.
+- **2 November 2026:** The map now shows Nepal's official 2020 border (the north-west "tail": Kalapani, Lipulekh,
+  Limpiyadhura), which Suman spotted was missing. Our boundaries came from the older `local_level.kml`; the
+  project's `images/local_unit.zip` (a shapefile dated 23 May 2020) has the new border. New command
+  `apply_2020_boundaries` takes Byas (Darchula) from it, record by record without unpacking, and redraws Darchula
+  and Sudurpaschim from their parts: all three now reach 30.47°N (was 30.25°N). The unchanged Lekam unit has
+  identical bounds in both files, so the new shape fits its neighbours. Checked on both maps; 25 tests pass.
+  On another computer, run `apply_2020_boundaries` after `import_boundaries`.
+- **2 November 2026:** Fixed a stray line inside Lumbini that Suman spotted. Cause: `address.json` gave Nawalpur
+  the whole old Nawalparasi outline (overlapping Parasi by 718 km2) and gave both Rukum East and Rukum West the
+  whole old Rukum outline (2,900 km2 overlap), from before the 2015 split. New command `fix_split_districts`
+  redraws those three from their local units and redraws Gandaki, Lumbini and Karnali; no districts overlap now
+  and provinces overlap by about 1 km2 at most (edge noise). Small known gap: land in no local unit (part of
+  Dhorpatan Hunting Reserve) leaves a notch near Rukum East. Other districts larger than their units include
+  national parks, which is correct. Order on a new computer: `import_boundaries`, `apply_2020_boundaries`,
+  `fix_split_districts`. 25 tests pass.
+- **2 November 2026:** Landing page step 1 now reads "Choose your home area in Nepal ... Living abroad? Choose where
+  you're from in Nepal." so people abroad don't enter where they live now (Suman). The spec's user flow says the
+  same, so the vote page will use this wording too.
+- **2 November 2026:** Landing page map restyled after the Survey Department's official administrative map (Suman
+  sent it): each province in its official pale colour (Koshi light blue, Madhesh pink, Bagmati peach, Gandaki
+  yellow, Lumbini blue, Karnali purple, Sudurpaschim green) with dark borders, on Esri's plain light-grey base map,
+  with province labels (desktop) and a colour legend. These are province colours only; the results map will colour
+  by party once voting opens.
+- **2 November 2026:** Landing map now also has thin dashed district borders under the solid province borders, like
+  the official map, and a "District border" entry in the legend. District outlines (1.85 MB from `/api/districts/`)
+  load after the provinces so the map shows first. Later: simplify the outlines to cut the download on mobile data.
+- **2 November 2026:** Suman approved and the landing page, the 2020 border and the split-district fix were committed.

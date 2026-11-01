@@ -35,7 +35,7 @@ A simple party poll for the **next local level election** (all 753 local units).
 
 ### User flow
 
-1. User selects their address: Province → District → Local unit (municipality or rural municipality). No ward in Version 1 (Suman, 1 November 2026).
+1. User selects their home area in Nepal: Province → District → Local unit (municipality or rural municipality). People living abroad choose where they are from in Nepal, not where they live now; the page must say so (Suman, 2 November 2026). No ward in Version 1 (Suman, 1 November 2026).
 2. User enters their date of birth. Under 18 cannot vote.
 3. App shows the parties for the local election.
 4. User picks the party they would vote for.

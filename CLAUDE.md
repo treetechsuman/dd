@@ -16,7 +16,7 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/manage.py` | Run every Django command from `election/` |
 | `election/election/` | Settings and the root `urls.py`: `/` hello, `/address/` map, `/api/` REST, `/admin/` |
 | `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); map page and static JS (`functions.js`, `mymap.js`) |
-| `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries` |
+| `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries`, `apply_2020_boundaries` (2020 official border from `images/local_unit.zip`), `fix_split_districts` (run after the other two) |
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | Self-contained `Party` app (model, admin, read-only `/api/parties/`, tests). Links nothing; other apps link to it. Always alphabetical |
 | `election/elections/` | `Election` model (level, date, active / voting open / results public switches, parties). Depends only on `party`. Read-only `/api/elections/` |
@@ -36,6 +36,8 @@ copy .env.example .env    (first time only; it sets DJANGO_DEBUG=True)
 py manage.py migrate
 py manage.py seedaddress
 py manage.py import_boundaries
+py manage.py apply_2020_boundaries   (official 2020 border: Byas, Darchula)
+py manage.py fix_split_districts     (Nawalpur, Rukum East/West: drop pre-2015 outlines)
 py manage.py import_parties party/data/ecn_parties_2083-01-30.csv
 py manage.py add_parties_to_election
 py manage.py runserver
