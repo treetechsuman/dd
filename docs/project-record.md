@@ -13,6 +13,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083) |
+| Voting app | Anonymous voters, one changeable vote per election, change history; no votes yet (voting closed) |
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
@@ -20,7 +21,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Phase 3 next: task 11 (Voter and Vote models), in [spec.md](spec.md) section 5.
+- Task 11 done (not committed), waiting on Suman's review. Next: task 12, the vote page.
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
@@ -116,3 +117,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   the official map, and a "District border" entry in the legend. District outlines (1.85 MB from `/api/districts/`)
   load after the provinces so the map shows first. Later: simplify the outlines to cut the download on mobile data.
 - **2 November 2026:** Suman approved and the landing page, the 2020 border and the split-district fix were committed.
+- **2 November 2026:** Task 11: new `voting` app. `Voter` is a random UUID, a home local unit in Nepal and a date
+  of birth (no name or phone). `Vote` is one per voter per election (enforced in the database) and copies the local
+  unit for fast counting. `VoteChange` keeps every first vote and change (old party, new party, time) for trends.
+  `cast_vote()` is the only way to vote: it refuses when voting is closed, the voter is under 18 (18th birthday
+  counts) or has a future birth date, or the party isn't standing or is inactive; picking the same party again
+  saves nothing. Admin pages are view-only. Includes a missing address migration (0005, only records the
+  existing related names; no database change). 35 tests pass.

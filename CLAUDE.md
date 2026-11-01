@@ -20,7 +20,8 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | Self-contained `Party` app (model, admin, read-only `/api/parties/`, tests). Links nothing; other apps link to it. Always alphabetical |
 | `election/elections/` | `Election` model (level, date, active / voting open / results public switches, parties). Depends only on `party`. Read-only `/api/elections/` |
-| `election/hello/` | Placeholder home page |
+| `election/voting/` | Anonymous `Voter` (UUID, local unit, date of birth), `Vote` (one per voter per election), `VoteChange` history. Cast votes only through `voting.services.cast_vote()`. Admin is view-only |
+| `election/hello/` | Landing page (`/`): menu, live numbers, official-style map, voting steps |
 | `election/information.txt` | Suman's own setup notes |
 | `images/` | Raw Nepal boundary data (GADM, local_level KML/shapefiles), read by `import_boundaries` |
 

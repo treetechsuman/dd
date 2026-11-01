@@ -97,7 +97,7 @@ Each task should be small enough to finish, test and commit on its own.
 10. Load the party list for the local election from the Election Commission of Nepal website (Suman, 1 November 2026), through an import command so it can be refreshed. Optionally map parties to local units. Done 2 November 2026: 135 parties from `party/data/ecn_parties_2083-01-30.csv` (`import_parties`, then `add_parties_to_election`).
 
 ### Phase 3: Voting
-11. Add Voter and Vote models (plus vote history).
+11. Add Voter and Vote models (plus vote history). Done 2 November 2026: `voting` app; `cast_vote()` applies the rules (voting open, 18 or over, party standing and active) and records every first vote and change.
 12. Build the vote page (mobile-first): Province → District → Local unit dropdowns using the existing API, date of birth field with 18+ check, party picker.
 13. Save the voter UUID in a cookie so the same browser sees and can change its current vote.
 14. Add the IP rate limit on vote submission.
