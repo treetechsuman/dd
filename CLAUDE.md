@@ -17,7 +17,7 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/election/` | Settings and the root `urls.py`: `/` hello, `/address/` map, `/api/` REST, `/admin/` |
 | `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); map page and static JS (`functions.js`, `mymap.js`) |
 | `election/address/management/commands/` | `seedaddress` (loads `address.json`), `fix_address_json`, `import_boundaries` |
-| `election/myapi/` | DRF viewsets for provinces, districts and municipalities |
+| `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | `Party` model. **Not yet in `INSTALLED_APPS`** and has no URLs |
 | `election/hello/` | Placeholder home page |
 | `election/information.txt` | Suman's own setup notes |
@@ -36,6 +36,7 @@ py manage.py migrate
 py manage.py seedaddress
 py manage.py import_boundaries
 py manage.py runserver
+py manage.py test         (run the tests)
 ```
 
 `import_boundaries` reads `images/mygeodata/local_level.kml` and only updates existing rows, so it is safe to

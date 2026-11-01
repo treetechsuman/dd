@@ -10,7 +10,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Boundaries | All provinces and districts; 734 of 750 municipalities (16 missing, mostly spelling differences from the boundary file) |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
-| REST API `/api/` | Provinces, districts, municipalities. **Writable by anyone** (no permissions set) |
+| REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Model only; not in `INSTALLED_APPS`, no table, pages or API |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
@@ -18,7 +18,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Phase 1 housekeeping, tasks 5 to 7 in [spec.md](spec.md) section 5.
+- Phase 1 housekeeping, tasks 6 and 7 in [spec.md](spec.md) section 5.
 - Waiting on Suman: local election date, party list source, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
 
@@ -38,3 +38,6 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   `DB_*` from the environment or `election/.env` (python-dotenv 1.2.4). Debug defaults to off; without a key and
   with debug off, Django refuses to start. Added `.env.example`; a local `.env` turns debug on. The old key is
   no longer used, but it is still in git history, so any server must use a new one.
+- **1 November 2026:** Task 5: the API is read-only (writes get 405), with `?province=` on districts and
+  `?district=` on municipalities. Added 5 API tests (`py manage.py test`). Checked on real data: Koshi 14
+  districts, Jhapa 15 local units; the map still draws 818 shapes.
