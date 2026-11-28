@@ -6,11 +6,11 @@
 <section class="container dd-section dd-vote">
     <div class="dd-vote-step text-center">
         <p class="display-6 mb-2" aria-hidden="true">✓</p>
-        <h1 class="h3">Thank you, your vote is saved</h1>
+        <h1 class="h3">{% if last_vote.outcome == 'changed' %}Your vote is changed{% elif last_vote.outcome == 'unchanged' %}Your vote is the same as before{% else %}Thank you, your vote is saved{% endif %}</h1>
         <p class="mb-1">{{ last_vote.election }}</p>
         <p class="mb-1"><b>{{ last_vote.party }}</b>{% if last_vote.symbol %} · {{ last_vote.symbol }}{% endif %}</p>
         <p class="text-muted">{{ last_vote.place }}</p>
-        <p class="small text-muted">You can change your vote any time.</p>
+        <p class="small text-muted">You can change your vote any time from this phone.</p>
         <div class="d-grid gap-2 mt-3">
             <a href="/#map" class="btn btn-primary btn-lg">See the map</a>
             <a href="/vote/" class="btn btn-outline-secondary btn-lg">Change my vote</a>

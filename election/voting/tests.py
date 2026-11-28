@@ -176,3 +176,73 @@ class VotePageTests(TestCase):
 
     def test_done_page_without_a_vote_goes_back_to_the_form(self):
         self.assertRedirects(self.client.get('/vote/done/'), '/vote/')
+
+
+class ReturningVoterTests(TestCase):
+    """Task 13: the same browser keeps one vote and can change it."""
+
+    @classmethod
+    def setUpTestData(cls):
+        province = Province.objects.create(name='Koshi Province', display_order=1)
+        district = District.objects.create(province=province, name='Jhapa', display_order=1)
+        cls.unit = Municipality.objects.create(district=district, name='Mechinagar', display_order=1)
+        cls.other_unit = Municipality.objects.create(district=district, name='Damak', display_order=2)
+        cls.election = Election.objects.get(name='Local Level Election 2027')
+        cls.election.voting_open = True
+        cls.election.save()
+        cls.congress = Party.objects.create(name='Nepali Congress')
+        cls.uml = Party.objects.create(name='CPN (UML)')
+        cls.election.parties.add(cls.congress, cls.uml)
+
+    def setUp(self):
+        self.client.defaults['HTTP_HOST'] = 'localhost'
+
+    def first_vote(self):
+        return self.client.post('/vote/', {'municipality': self.unit.pk, 'date_of_birth': '1990-05-01',
+                                           'party': self.congress.pk})
+
+    def test_first_vote_sets_a_signed_cookie(self):
+        response = self.first_vote()
+        cookie = response.cookies['dd_voter']
+        self.assertTrue(cookie['httponly'])
+        self.assertEqual(cookie['samesite'], 'Lax')
+        self.assertIn(str(Voter.objects.get().pk), cookie.value)
+        self.assertNotEqual(cookie.value, str(Voter.objects.get().pk))  # signed, not the bare id
+
+    def test_returning_voter_sees_current_vote_and_only_the_party_list(self):
+        self.first_vote()
+        page = self.client.get('/vote/')
+        self.assertContains(page, 'Your current vote')
+        self.assertContains(page, 'Mechinagar, Jhapa')
+        self.assertContains(page, 'Change my vote')
+        self.assertNotContains(page, 'id="id_date_of_birth"')
+        self.assertNotContains(page, 'id="ddPlaces"')
+
+    def test_changing_vote_keeps_one_voter_and_one_vote(self):
+        self.first_vote()
+        response = self.client.post('/vote/', {'party': self.uml.pk})
+        self.assertRedirects(response, '/vote/done/')
+        self.assertEqual((Voter.objects.count(), Vote.objects.count()), (1, 1))
+        self.assertEqual(Vote.objects.get().party, self.uml)
+        self.assertEqual(VoteChange.objects.count(), 2)
+        self.assertContains(self.client.get('/vote/done/'), 'Your vote is changed')
+
+    def test_home_area_cannot_be_changed_by_a_returning_voter(self):
+        self.first_vote()
+        self.client.post('/vote/', {'party': self.uml.pk, 'municipality': self.other_unit.pk,
+                                    'date_of_birth': '2015-01-01'})
+        vote = Vote.objects.get()
+        self.assertEqual(vote.municipality, self.unit)
+        self.assertEqual(Voter.objects.get().date_of_birth, date(1990, 5, 1))
+
+    def test_same_party_again_says_unchanged(self):
+        self.first_vote()
+        self.client.post('/vote/', {'party': self.congress.pk})
+        self.assertContains(self.client.get('/vote/done/'), 'the same as before')
+        self.assertEqual(VoteChange.objects.count(), 1)
+
+    def test_forged_or_unknown_cookie_is_treated_as_a_new_voter(self):
+        self.client.cookies['dd_voter'] = 'not-a-real-signed-value'
+        page = self.client.get('/vote/')
+        self.assertContains(page, 'id="id_date_of_birth"')
+        self.assertNotContains(page, 'Your current vote')

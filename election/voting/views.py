@@ -4,9 +4,16 @@ from django.shortcuts import redirect, render
 
 from address.models import District, Municipality, Province
 from elections.models import LOCAL, Election
-from voting.forms import VoteForm
-from voting.models import Voter
+from voting.forms import PartyForm, VoteForm
+from voting.models import Vote, Voter
 from voting.services import cast_vote
+
+# The browser keeps the anonymous voter id in a signed cookie, so the same phone can come
+# back and change its vote. Signed means it can't be edited or made up; it is a convenience,
+# not fraud protection (docs/spec.md, section 4).
+VOTER_COOKIE = 'dd_voter'
+VOTER_COOKIE_SALT = 'voting.voter'
+VOTER_COOKIE_MAX_AGE = 5 * 365 * 24 * 60 * 60  # about five years, one election term
 
 
 def places():
@@ -19,35 +26,74 @@ def places():
     }
 
 
+def voter_from_cookie(request):
+    voter_id = request.get_signed_cookie(VOTER_COOKIE, default=None, salt=VOTER_COOKIE_SALT)
+    if not voter_id:
+        return None
+    try:
+        return Voter.objects.select_related('municipality__district').get(pk=voter_id)
+    except (Voter.DoesNotExist, ValidationError, ValueError):
+        return None
+
+
+def remember_voter(request, response, voter):
+    response.set_signed_cookie(
+        VOTER_COOKIE, str(voter.pk), salt=VOTER_COOKIE_SALT, max_age=VOTER_COOKIE_MAX_AGE,
+        httponly=True, samesite='Lax', secure=request.is_secure(),
+    )
+
+
 def vote(request):
     election = Election.objects.active().filter(level=LOCAL).first()
-    form = VoteForm(request.POST if request.method == 'POST' else None, election=election)
+    voter = voter_from_cookie(request)
+    current_vote = None
+    if voter and election:
+        current_vote = (Vote.objects.select_related('party', 'municipality__district')
+                        .filter(voter=voter, election=election).first())
+
+    data = request.POST if request.method == 'POST' else None
+    initial = {'party': current_vote.party_id} if current_vote else None
+    # A returning voter only picks a party; their home area and age stay as first given.
+    form = (PartyForm if voter else VoteForm)(data, initial=initial, election=election)
 
     if request.method == 'POST' and election is not None and form.is_valid():
         try:
             with transaction.atomic():
-                voter = Voter.objects.create(
-                    municipality=form.cleaned_data['municipality'],
-                    date_of_birth=form.cleaned_data['date_of_birth'],
-                )
-                cast = cast_vote(voter, election, form.cleaned_data['party'])
+                if voter is None:
+                    voter = Voter.objects.create(
+                        municipality=form.cleaned_data['municipality'],
+                        date_of_birth=form.cleaned_data['date_of_birth'],
+                    )
+                    is_new_voter = True
+                else:
+                    is_new_voter = False
+                vote_obj, changed = cast_vote(voter, election, form.cleaned_data['party'])
         except ValidationError as error:
             form.add_error(None, error)
         else:
-            vote_obj, _ = cast
+            if is_new_voter:
+                outcome = 'saved'
+            else:
+                outcome = 'changed' if changed else 'unchanged'
             request.session['last_vote'] = {
                 'party': vote_obj.party.name,
                 'symbol': vote_obj.party.symbol_name,
                 'place': f'{vote_obj.municipality.name}, {vote_obj.municipality.district.name}',
                 'election': election.name,
+                'outcome': outcome,
             }
-            return redirect('vote_done')
+            response = redirect('vote_done')
+            if is_new_voter:
+                remember_voter(request, response, voter)
+            return response
 
     return render(request, 'voting/vote.html', {
         'election': election,
         'form': form,
+        'voter': voter,
+        'current_vote': current_vote,
         'parties': form.fields['party'].queryset,
-        'places': places(),
+        'places': places() if voter is None else None,
     })
 
 

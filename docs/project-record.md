@@ -2,14 +2,15 @@
 
 What the product is and the Version 1 plan: [spec.md](spec.md).
 
-## Current state (checked against the code on 1 November 2026)
+## Current state (checked against the code on 2 November 2026)
 
 | Area | State |
 |---|---|
 | Address data | 7 provinces, 77 districts, 753 local units (the official count) |
 | Boundaries | All provinces, districts and 753 of 753 local units. Byas (Darchula) follows the official map of 20 May 2020, with the Kalapani-Lipulekh-Limpiyadhura area |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
-| Landing page `/` | Mobile-first: menu with sample links, live numbers, province map with information panel, placeholders for voting and results |
+| Landing page `/` | Mobile-first: menu, live numbers, map in the official map's style (province colours, dashed district lines, legend), voting steps, links to `/vote/` |
+| Vote page `/vote/` | Home area in Nepal, date of birth (AD), party with symbol and search; the same phone can change its vote (task 13). Voting is closed |
 | Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
@@ -21,8 +22,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Task 12 done (not committed), waiting on Suman's review. Next: task 13 (cookie so the same phone changes its vote).
+- Next: task 14 (spam limit on vote submissions), in [spec.md](spec.md) section 5.
 - Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
+- Suman to decide: families sharing one phone. Today one browser holds one voter, so a second family member
+  can't vote from the same phone (the spec's later "small per-device limit" idea).
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
   database, Election Commission rules on publishing poll results, legal advice before wide launch.
@@ -138,3 +141,11 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   finds each table line twice (left column, then the symbol column). New `Party.symbol_image` field (migration
   0002) and `link_party_symbols` command (safe to rerun). One symbol (219, the wheel) fills its cell in the scan, so
   its edges touch the crop. 43 tests pass.
+- **2 November 2026:** Committed task 12 (vote page) and the party symbols. Task 13: the first vote saves the
+  anonymous voter id in a signed, http-only cookie (`dd_voter`, about five years). Coming back on the same phone
+  shows "Your current vote" with its symbol and the saved home area, and only the party list; choosing another party
+  changes the one vote ("Your vote is changed") and adds to the history; the same party again says it's unchanged.
+  Home area and date of birth can't be changed this way. A forged or unknown cookie counts as a new voter. The party
+  search now also works for returning voters. 49 tests pass.
+- **28 November 2026:** Committed task 13 (left uncommitted since 2 November 2026) at the company session's request,
+  during the system review; 49 tests still pass. Not pushed.

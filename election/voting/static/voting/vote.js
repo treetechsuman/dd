@@ -5,7 +5,7 @@
     var province = document.getElementById('province');
     var district = document.getElementById('district');
     var unit = document.getElementById('id_municipality');
-    if (!dataEl || !province) { return; }
+    if (!dataEl || !province) { return; }  // returning voter: home area already saved
     var places = JSON.parse(dataEl.textContent);
 
     function fill(select, items, placeholder) {
@@ -52,7 +52,11 @@
         }
     }
 
-    // Party search: matches English or Nepali name, symbol or abbreviation.
+})();
+
+(function () {
+    // Party search: matches English or Nepali name, symbol or abbreviation. Runs for first
+    // votes and for returning voters (who don't get the place list).
     var search = document.getElementById('partySearch');
     var parties = Array.prototype.slice.call(document.querySelectorAll('.dd-party'));
     var none = document.getElementById('partyNone');

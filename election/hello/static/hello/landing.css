@@ -107,3 +107,4 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .dd-party-symbol { font-size: .85rem; color: var(--dd-muted); }
 .dd-party:has(input:checked) { background: #eaf1fb; }
 #partyNone { padding: .75rem 1rem; }
+.dd-current { border-color: #9fc0ea; background: #f2f7fd; }

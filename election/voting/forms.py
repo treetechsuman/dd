@@ -7,15 +7,8 @@ from party.models import Party
 from voting.models import VOTING_AGE, age_on
 
 
-class VoteForm(forms.Form):
-    municipality = forms.ModelChoiceField(
-        queryset=Municipality.objects.all(),
-        error_messages={'required': 'Choose your local unit.', 'invalid_choice': 'Choose your local unit.'},
-    )
-    date_of_birth = forms.DateField(
-        widget=forms.DateInput(attrs={'type': 'date'}),
-        error_messages={'required': 'Enter your date of birth.', 'invalid': 'Enter a valid date of birth.'},
-    )
+class PartyForm(forms.Form):
+    """Just the party: what a returning voter changes (home area and age stay as first given)."""
     party = forms.ModelChoiceField(
         queryset=Party.objects.none(),
         widget=forms.RadioSelect,
@@ -27,6 +20,18 @@ class VoteForm(forms.Form):
         self.today = today or date.today()
         if election is not None:
             self.fields['party'].queryset = election.parties.active()
+
+
+class VoteForm(PartyForm):
+    """A first vote: home area in Nepal, date of birth and party."""
+    municipality = forms.ModelChoiceField(
+        queryset=Municipality.objects.all(),
+        error_messages={'required': 'Choose your local unit.', 'invalid_choice': 'Choose your local unit.'},
+    )
+    date_of_birth = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date'}),
+        error_messages={'required': 'Enter your date of birth.', 'invalid': 'Enter a valid date of birth.'},
+    )
 
     def clean_date_of_birth(self):
         dob = self.cleaned_data['date_of_birth']

@@ -20,6 +20,20 @@
         </div>
         {% endif %}
 
+        {% if current_vote %}
+        <div class="dd-vote-step dd-current" role="status">
+            <p class="small text-muted mb-1">Your current vote</p>
+            <div class="d-flex align-items-center gap-3">
+                {% if current_vote.party.symbol_image %}<img src="{% static current_vote.party.symbol_image %}" alt="" width="56" height="56" class="dd-party-img">{% endif %}
+                <div>
+                    <b>{{ current_vote.party.name_ne|default:current_vote.party.name }}</b>
+                    {% if current_vote.party.symbol_name %}<div class="small text-muted">Symbol: {{ current_vote.party.symbol_name }}</div>{% endif %}
+                </div>
+            </div>
+            <p class="small text-muted mt-2 mb-0">To change it, pick another party below.</p>
+        </div>
+        {% endif %}
+
         {% if form.non_field_errors %}
         <div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>
         {% endif %}
@@ -27,6 +41,13 @@
         <form method="post" novalidate id="voteForm">
             {% csrf_token %}
 
+            {% if voter %}
+            <div class="dd-vote-step">
+                <p class="small text-muted mb-1">Your home area in Nepal</p>
+                <b>{{ voter.municipality.name }}, {{ voter.municipality.district.name }}</b>
+                <p class="small text-muted mt-2 mb-0">Saved on this phone with your first vote.</p>
+            </div>
+            {% else %}
             <!-- 1. Home area in Nepal -->
             <fieldset class="dd-vote-step">
                 <legend><b>1</b> Your home area in Nepal</legend>
@@ -65,9 +86,11 @@
                 <p class="small text-muted mt-2 mb-0">You must be 18 or over. We only use this to check your age.</p>
             </fieldset>
 
+            {% endif %}
+
             <!-- 3. Party -->
             <fieldset class="dd-vote-step">
-                <legend><b>3</b> The party you would vote for</legend>
+                <legend>{% if not voter %}<b>3</b> {% endif %}The party you would vote for</legend>
                 <p class="small text-muted">All {{ parties|length }} parties in alphabetical order. Search by name or symbol.</p>
                 <input type="search" id="partySearch" class="form-control form-control-lg mb-2"
                        placeholder="Search parties" aria-label="Search parties" autocomplete="off">
@@ -93,14 +116,14 @@
             </fieldset>
 
             <button type="submit" class="btn btn-primary btn-lg w-100" {% if not election.voting_open %}disabled{% endif %}>
-                {% if election.voting_open %}Submit my vote{% else %}Voting not open yet{% endif %}
+                {% if not election.voting_open %}Voting not open yet{% elif current_vote %}Change my vote{% else %}Submit my vote{% endif %}
             </button>
         </form>
     {% endif %}
 </section>
-{{ places|json_script:"ddPlaces" }}
+{% if places %}{{ places|json_script:"ddPlaces" }}{% endif %}
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'voting/vote.js' %}?v=1"></script>
+<script src="{% static 'voting/vote.js' %}?v=2"></script>
 {% endblock %}
