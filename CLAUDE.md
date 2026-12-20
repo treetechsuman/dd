@@ -63,3 +63,7 @@ run again. Ward boundaries are out of scope because there is no data source for 
 - The front end uses CDN libraries (Bootstrap 5.1.3, jQuery, Leaflet 1.9.4) loaded in
   `address/templates/address/base.html`. Bump the `?v=` on the local script links when the JS changes.
 - Model changes need `py manage.py makemigrations` followed by `migrate`. Commit the migration files.
+
+## Folders outside this one
+
+**Allowed outside this folder** (company session, 20 December 2026): read and add to `C:\ai-projects\shared\` (shared rules, lessons, playbooks, and this project's own status card `status\<folder>.md`), and read and edit `C:\ai-projects\ponte-core\` (reusable packages: check its `INDEX.md` before building a feature; add a package with `/create-package`). Both are allowed in `.claude/settings.local.json`.

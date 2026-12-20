@@ -32,6 +32,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **20 December 2026:** company session: added to `CLAUDE.md` that this session may use `C:\ai-projects\shared\` and `C:\ai-projects\ponte-core\` (Suman, 20 December 2026; the old "this folder only" line had made a session refuse to write its status card).
 - **1 November 2026:** Added the Digital Democracy brief as `docs/spec.md` and started this record. Suman decided
   wards are out of Version 1. Checked the brief against the code: found the placeholder wards and the writable API.
 - **1 November 2026:** Fixed the map drawing no shapes: `mymap.js` fetched `http://127.0.0.1:8000/api/provinces/`,
