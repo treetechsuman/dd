@@ -18,12 +18,14 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. Image ready, not live yet. SQLite on a volume. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (commit c602257), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
 - Later, after publishing (Suman, 26 December 2026): task 14 (spam limit on vote submissions) and task 15 (results API), in
-  [spec.md](spec.md) section 5. Voting stays closed until task 14 is done.
+  [spec.md](spec.md) section 5. Voting stays closed until task 14 and a
+  tested off-site backup of the server's volume are done.
+- Before sharing widely: limit or cache `/api/municipalities/` without `?district=` (7 to 10 seconds of processor time).
 - Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
 - Suman to decide: families sharing one phone. Today one browser holds one voter, so a second family member
   can't vote from the same phone (the spec's later "small per-device limit" idea).
@@ -32,6 +34,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **26 December 2026:** First publish, approved by Suman: commit c602257 is live on Ponte Server at
+  https://digitaldemocracy.pontewise.com.au, open to anyone with the link. Checked from the public address: home, vote
+  (closed), map, data and symbols work; `/admin/` is 404.
 - **26 December 2026:** Suman chose Ponte Server and the address digitaldemocracy.pontewise.com.au, with tasks 14 and 15
   left for later. Prepared the site for a server: `Dockerfile` that loads and checks all public data when built, `/healthz`,
   secure cookies, compressed pages, no public admin page, and hidden from search engines. Testing the image found and fixed
