@@ -1,3 +1,4 @@
+from django.http import HttpResponse
 from django.shortcuts import render
 
 from address.models import Municipality
@@ -13,3 +14,10 @@ def home(request):
         "party_count": Party.objects.active().count(),
     }
     return render(request, "hello/home.html", context)
+
+
+def healthz(request):
+    """For the server's health check: 200 when the database answers and has the address data."""
+    if Municipality.objects.exists():
+        return HttpResponse("ok", content_type="text/plain")
+    return HttpResponse("no address data", status=503, content_type="text/plain")

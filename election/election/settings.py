@@ -44,6 +44,19 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
+# On a server the site sits behind a proxy (Cloudflare Tunnel) that handles HTTPS, sends
+# http:// visitors to https:// and says which one was used in X-Forwarded-Proto.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+# The admin sign-in is off on a server unless switched on, so it isn't open to the internet.
+ADMIN_ENABLED = env_bool('DJANGO_ADMIN_ENABLED', DEBUG)
+
+# Ask search engines not to list the site until it is ready to be shared widely.
+SITE_NOINDEX = env_bool('SITE_NOINDEX', True)
+
 
 # Application definition
 
@@ -65,6 +78,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves static files when debug is off
+    'django.middleware.gzip.GZipMiddleware',  # the boundary data is large (districts 1.85 MB)
+    'hello.middleware.NoIndexMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -104,7 +120,8 @@ if DB_ENGINE == 'sqlite':
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': os.environ.get('DB_PATH') or BASE_DIR / 'db.sqlite3',
+            'OPTIONS': {'timeout': 20},
         }
     }
 elif DB_ENGINE == 'mysql':
@@ -160,6 +177,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # filled by collectstatic when the image is built
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field

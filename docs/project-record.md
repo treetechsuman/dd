@@ -18,20 +18,24 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Paused: host and database not chosen |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. Image ready, not live yet. SQLite on a volume. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
-- Next: task 14 (spam limit on vote submissions), in [spec.md](spec.md) section 5.
+- Later, after publishing (Suman, 26 December 2026): task 14 (spam limit on vote submissions) and task 15 (results API), in
+  [spec.md](spec.md) section 5. Voting stays closed until task 14 is done.
 - Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
 - Suman to decide: families sharing one phone. Today one browser holds one voter, so a second family member
   can't vote from the same phone (the spec's later "small per-device limit" idea).
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
-- Waiting on Suman: local election date, minimum votes before a unit's result shows, host and
-  database, Election Commission rules on publishing poll results, legal advice before wide launch.
+- Waiting on Suman: local election date, minimum votes before a unit's result shows, Election Commission rules on publishing poll results, legal advice before wide launch.
 
 ## Log
 
+- **26 December 2026:** Suman chose Ponte Server and the address digitaldemocracy.pontewise.com.au, with tasks 14 and 15
+  left for later. Prepared the site for a server: `Dockerfile` that loads and checks all public data when built, `/healthz`,
+  secure cookies, compressed pages, no public admin page, and hidden from search engines. Testing the image found and fixed
+  the `/address/` page failing on Linux (backslashes in two template paths). 53 tests pass.
 - **20 December 2026:** company session: added to `CLAUDE.md` that this session may use `C:\ai-projects\shared\` and `C:\ai-projects\ponte-core\` (Suman, 20 December 2026; the old "this folder only" line had made a session refuse to write its status card).
 - **1 November 2026:** Added the Digital Democracy brief as `docs/spec.md` and started this record. Suman decided
   wards are out of Version 1. Checked the brief against the code: found the placeholder wards and the writable API.

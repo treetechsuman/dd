@@ -1,0 +1,10 @@
+# Only what the Dockerfile needs; never local databases or secrets.
+*
+!election
+!images/mygeodata/local_level.kml
+!images/local_unit.zip
+**/__pycache__
+**/*.pyc
+**/*.sqlite3
+**/.env
+election/staticfiles

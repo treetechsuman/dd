@@ -23,6 +23,7 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/voting/` | Anonymous `Voter` (UUID, local unit, date of birth), `Vote` (one per voter per election), `VoteChange` history. Cast votes only through `voting.services.cast_vote()`. Admin is view-only. Vote page `/vote/` (form in `forms.py`) |
 | `election/hello/` | Landing page (`/`) and `site_base.html` (shared menu and footer; menu items in `context_processors.py`) |
 | `election/information.txt` | Suman's own setup notes |
+| `Dockerfile`, `election/deploy/` | The Ponte Server image ([runbook](docs/runbooks/deploy-ponte-server.md)) |
 | `images/` | Raw Nepal boundary data (GADM, local_level KML/shapefiles), read by `import_boundaries` |
 
 ## Running it (Windows)
