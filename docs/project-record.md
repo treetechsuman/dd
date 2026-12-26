@@ -18,14 +18,13 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (commit c602257), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 7cd11f8), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
 - Later, after publishing (Suman, 26 December 2026): task 14 (spam limit on vote submissions) and task 15 (results API), in
   [spec.md](spec.md) section 5. Voting stays closed until task 14 and a
   tested off-site backup of the server's volume are done.
-- Publish the slow-list fix (below) once Suman says yes.
 - Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
 - Suman to decide: families sharing one phone. Today one browser holds one voter, so a second family member
   can't vote from the same phone (the spec's later "small per-device limit" idea).
@@ -37,7 +36,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 - **26 December 2026:** Fixed the slow full list of local units (`/api/municipalities/`): it leaves out the boundaries, so it is
   about 9 KB and takes 0.4 seconds on the development copy (was 7 to 10 seconds on the test server copy). One district's
   list and single units still include them, so the maps are unchanged. The API's own sign-in page now follows the admin
-  switch (it was open on the live site). 54 tests pass. Not published yet.
+  switch (it was open on the live site). 54 tests pass. Published the same day with Suman's OK (commit 7cd11f8) and checked on the live site.
 - **26 December 2026:** First publish, approved by Suman: commit c602257 is live on Ponte Server at
   https://digitaldemocracy.pontewise.com.au, open to anyone with the link. Checked from the public address: home, vote
   (closed), map, data and symbols work; `/admin/` is 404.
