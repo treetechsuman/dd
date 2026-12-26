@@ -29,7 +29,8 @@ Leave `DJANGO_DEBUG` unset (off). Bind the port to `127.0.0.1` only. Cloudflare 
 ## Checks after publishing
 
 `/healthz`, `/` (753 local units, 135 parties), `/vote/` (voting closed notice, party symbols show),
-`/api/provinces/` (7), and `/admin/` must be 404.
+`/api/provinces/` (7), and `/admin/` and `/api/api-auth/login/`
+must be 404. `/api/municipalities/` (753, no boundaries) should answer in about a second.
 
 ## Updating data later
 
@@ -41,8 +42,6 @@ in the container after a backup. The boundary source files aren't in the final i
 Task 14 (spam limit), a tested off-site backup of the volume, and the open questions in
 [project-record.md](../project-record.md).
 
-## Known limit
+## Limits
 
-`/api/municipalities/` with no `?district=` sends every local-unit boundary and takes 7 to 10 seconds of one processor
-core (measured 26 December 2026). No page uses the full list. Limit or cache it before sharing the site widely, and cap
-the container at about 1 CPU and 512 MB (it used about 60 MB when idle).
+Cap the container at about 1 CPU and 512 MB (it used about 60 MB when idle).

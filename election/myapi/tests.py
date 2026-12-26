@@ -41,3 +41,14 @@ class AddressApiTests(APITestCase):
     def test_bad_filter_returns_empty_list(self):
         self.assertEqual(self.client.get('/api/municipalities/', {'district': 'abc'}).json(), [])
         self.assertEqual(self.client.get('/api/districts/', {'province': 99999}).json(), [])
+
+    def test_only_the_full_municipality_list_leaves_out_boundaries(self):
+        Municipality.objects.filter(pk=self.damak.pk).update(coordinate='[[87.7,26.6]]')
+        with self.assertNumQueries(1):
+            full = self.client.get('/api/municipalities/').json()
+        self.assertEqual(len(full), 3)
+        self.assertNotIn('coordinate', full[0])
+        one_district = self.client.get('/api/municipalities/', {'district': self.jhapa.pk}).json()
+        self.assertEqual(one_district[0]['coordinate'], '[[87.7,26.6]]')
+        single = self.client.get(f'/api/municipalities/{self.damak.pk}/').json()
+        self.assertEqual(single['coordinate'], '[[87.7,26.6]]')

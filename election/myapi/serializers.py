@@ -18,3 +18,9 @@ class MunicipalitySerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Municipality
         fields = ('url','district','name', 'coordinate')
+
+class MunicipalityListSerializer(serializers.HyperlinkedModelSerializer):
+    """Without the boundary, for the full list: all 753 outlines took 7 to 10 seconds to send."""
+    class Meta:
+        model = Municipality
+        fields = ('url','district','name')

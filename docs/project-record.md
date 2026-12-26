@@ -25,7 +25,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 - Later, after publishing (Suman, 26 December 2026): task 14 (spam limit on vote submissions) and task 15 (results API), in
   [spec.md](spec.md) section 5. Voting stays closed until task 14 and a
   tested off-site backup of the server's volume are done.
-- Before sharing widely: limit or cache `/api/municipalities/` without `?district=` (7 to 10 seconds of processor time).
+- Publish the slow-list fix (below) once Suman says yes.
 - Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
 - Suman to decide: families sharing one phone. Today one browser holds one voter, so a second family member
   can't vote from the same phone (the spec's later "small per-device limit" idea).
@@ -34,6 +34,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **26 December 2026:** Fixed the slow full list of local units (`/api/municipalities/`): it leaves out the boundaries, so it is
+  about 9 KB and takes 0.4 seconds on the development copy (was 7 to 10 seconds on the test server copy). One district's
+  list and single units still include them, so the maps are unchanged. The API's own sign-in page now follows the admin
+  switch (it was open on the live site). 54 tests pass. Not published yet.
 - **26 December 2026:** First publish, approved by Suman: commit c602257 is live on Ponte Server at
   https://digitaldemocracy.pontewise.com.au, open to anyone with the link. Checked from the public address: home, vote
   (closed), map, data and symbols work; `/admin/` is 404.
