@@ -13,8 +13,9 @@ class LandingPageTests(TestCase):
         self.assertContains(page, 'Virtual voting for Nepal. Not an official election.')
         self.assertEqual([item['name'] for item in page.context['site_menu']], ['Vote', 'Results', 'About'])
         for item in page.context['site_menu']:
-            self.assertContains(page, f'href="{item["url"]}"', count=1)
+            self.assertContains(page, f'href="{item["url"]}"')
             self.assertEqual(self.client.get(item['url']).status_code, 200)
+        self.assertContains(page, '<a class="dd-vote-button" href="/vote/">Vote</a>', html=True)
         for gone in ('<h2', 'dd-footer', 'leaflet'):
             self.assertNotContains(page, gone)
 

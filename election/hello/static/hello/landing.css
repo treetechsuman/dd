@@ -27,6 +27,8 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 .dd-home main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 1rem 5rem; text-align: center; }
 .dd-home h1 { margin-bottom: .75rem; font-size: clamp(2.2rem, 9vw, 4.5rem); font-weight: 800; line-height: 1.1; }
 .dd-home p { margin: 0; font-size: 1.15rem; text-wrap: balance; }
+.dd-vote-button { margin-top: 2rem; padding: .9rem 4rem; font-size: 1.5rem; font-weight: 700; color: var(--dd-navy); background: #fff; border-radius: .75rem; text-decoration: none; }
+.dd-vote-button:hover, .dd-vote-button:focus { color: var(--dd-navy); background: #dfe8f5; }
 
 /* Sections */
 .dd-section { padding-top: 3rem; padding-bottom: 3rem; }
@@ -48,6 +50,18 @@ h3 { font-size: 1.15rem; font-weight: 700; }
 
 /* Vote page */
 .dd-vote { max-width: 40rem; }
+/* First vote: one question at a time, each answer a big button (vote.js) */
+.dd-steps-bar { display: flex; align-items: center; gap: 1rem; min-height: 48px; margin-bottom: .5rem; color: var(--dd-muted); }
+.dd-steps-bar button { min-height: 48px; padding: 0 1rem 0 0; color: var(--dd-blue); background: none; border: 0; font-weight: 600; }
+.dd-choices { display: grid; gap: .6rem; }
+.dd-choice {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: .6rem 1rem;
+    font-size: 1.1rem; font-weight: 600; text-align: left; color: var(--dd-ink); background: #fff; border: 1px solid #aab4c0; border-radius: .6rem;
+}
+.dd-choice::after { content: "›"; font-size: 1.5rem; line-height: 1; color: var(--dd-blue); }
+.dd-choice:hover, .dd-choice:focus-visible, .dd-choice[aria-pressed=true] { background: #eaf1fb; border-color: var(--dd-blue); }
+.dd-vote-step legend:focus { outline: none; }
+.dd-send { position: sticky; bottom: 0; padding: .75rem 0; background: #fff; }
 .dd-vote-step { background: #fff; border: 1px solid var(--dd-line); border-radius: .75rem; padding: 1.25rem; margin-bottom: 1rem; }
 .dd-vote-step legend { font-size: 1.15rem; font-weight: 700; margin-bottom: .5rem; }
 .dd-vote-step legend b {

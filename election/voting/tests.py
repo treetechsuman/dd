@@ -124,7 +124,7 @@ class VotePageTests(TestCase):
     def test_page_lists_places_and_parties(self):
         response = self.client.get('/vote/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'home area in Nepal')
+        self.assertContains(response, 'home province (state) in Nepal')
         self.assertContains(response, 'Mechinagar')        # in the place list sent with the page
         self.assertContains(response, 'नेपाली कांग्रेस')
         self.assertContains(response, 'party/symbols/38.png')  # symbol picture

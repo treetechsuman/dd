@@ -31,6 +31,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **2 January 2027:** Suman asked for one button in the middle of the home page and really easy voting. Home now has a big Vote
+  button; a first vote is one question per screen (18 or over, province, district, local unit, party), each answer a big button
+  that opens the next, with Back. 73 tests pass; checked at phone size on a copy of the database. No database change. Not published yet.
 - **2 January 2027:** Published commit ecf8010 to Ponte Server at 2:17 AM with Suman's OK: the simple home page, the About page and
   results only after voting. Backed up first; voting stayed open. The first real vote had already been cast and counted
   on the live site; it is still there after the update (1 before, 1 after). Live pages checked at phone size; the results

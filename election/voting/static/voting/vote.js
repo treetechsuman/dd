@@ -13,74 +13,84 @@
     });
 })();
 
-// Vote page, first vote: "Are you 18 or over?" comes first; the rest shows after a yes.
-// (Without this script everything shows, and the server still checks the answer.)
-(function () {
-    var rest = document.getElementById('afterAge');
-    if (!rest) { return; }  // returning voter
-    function update() {
-        rest.hidden = !document.getElementById('adult_yes').checked;
-        document.getElementById('underAge').hidden = !document.getElementById('adult_no').checked;
-    }
-    document.getElementById('ageStep').addEventListener('change', update);
-    window.addEventListener('pageshow', update);  // also after the Back button
-    update();
-})();
-
-// Vote page: Province -> District -> Local unit dropdowns (from the place list sent with
-// the page) and a search box that filters the party list.
+// First vote: one question at a time (age, province, district, local unit, party). Choosing an
+// answer opens the next question; Back, on the page or the phone, returns to the one before.
 (function () {
     var dataEl = document.getElementById('ddPlaces');
-    var province = document.getElementById('province');
-    var district = document.getElementById('district');
-    var unit = document.getElementById('id_municipality');
-    if (!dataEl || !province) { return; }  // returning voter: home area already saved
+    if (!dataEl) { return; }  // returning voter: only the party list
     var places = JSON.parse(dataEl.textContent);
+    var steps = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
+    var unit = document.getElementById('id_municipality');
+    var PARTY = steps.length - 1;
+    var province = null, district = null;
 
-    function fill(select, items, placeholder) {
-        select.innerHTML = '';
-        var first = document.createElement('option');
-        first.value = '';
-        first.textContent = placeholder;
-        select.appendChild(first);
-        items.forEach(function (item) {
-            var option = document.createElement('option');
-            option.value = item.id;
-            option.textContent = item.name;
-            select.appendChild(option);
+    function el(id) { return document.getElementById(id); }
+    function byId(list, id) { return list.find(function (item) { return item.id === id; }); }
+
+    function show(step) {
+        steps.forEach(function (node, i) { node.hidden = i !== step; });
+        el('stepCount').textContent = 'Step ' + (step + 1) + ' of ' + steps.length;
+        el('stepBack').hidden = step === 0;
+    }
+    function next(step) {
+        history.pushState({ step: step }, '');
+        show(step);
+        window.scrollTo(0, 0);
+        steps[step].querySelector('legend').focus({ preventScroll: true });  // screen readers read the new question
+    }
+    window.addEventListener('popstate', function (event) { show(event.state && event.state.step || 0); });
+    el('stepBack').addEventListener('click', function () { history.back(); });
+
+    function choices(box, items, chosen, onChoose) {
+        el(box).replaceChildren.apply(el(box), items.map(function (item) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'dd-choice';
+            button.textContent = item.name;
+            button.setAttribute('aria-pressed', item === chosen);
+            button.addEventListener('click', function () { onChoose(item); });
+            return button;
+        }));
+    }
+    function draw() {
+        choices('provinces', places.provinces, province, function (item) {
+            if (item !== province) { province = item; district = null; unit.value = ''; }
+            draw(); next(2);
         });
-        select.disabled = items.length === 0;
+        choices('districts', places.districts.filter(function (d) { return province && d.province_id === province.id; }), district, function (item) {
+            if (item !== district) { district = item; unit.value = ''; }
+            draw(); next(3);
+        });
+        var chosen = byId(places.municipalities, Number(unit.value));
+        choices('units', places.municipalities.filter(function (m) { return district && m.district_id === district.id; }), chosen, function (item) {
+            unit.value = item.id;
+            draw(); next(PARTY);
+        });
+        el('inProvince').textContent = province ? 'In ' + province.name : '';
+        el('inDistrict').textContent = district ? 'In ' + district.name + ' district, ' + province.name : '';
+        el('homeArea').textContent = chosen ? 'Your home area: ' + chosen.name + ', ' + district.name : '';
     }
 
-    function onProvince() {
-        var id = Number(province.value);
-        fill(district, places.districts.filter(function (d) { return d.province_id === id; }),
-             id ? 'Choose a district' : 'Choose a province first');
-        fill(unit, [], 'Choose a district first');
+    function underAge() { el('underAge').hidden = !el('adult_no').checked; }
+    el('adult_no').addEventListener('click', underAge);
+    el('adult_yes').addEventListener('click', function () { underAge(); next(1); });
+
+    // After a form error, put back what they chose and open the question with the problem.
+    var unitBefore = byId(places.municipalities, Number(unit.value));
+    if (unitBefore) {
+        district = byId(places.districts, unitBefore.district_id);
+        province = byId(places.provinces, district.province_id);
+    } else {
+        unit.value = '';
     }
-
-    function onDistrict() {
-        var id = Number(district.value);
-        fill(unit, places.municipalities.filter(function (m) { return m.district_id === id; }),
-             id ? 'Choose your local unit' : 'Choose a district first');
+    draw();
+    history.replaceState({ step: 0 }, '');
+    show(0);
+    underAge();
+    if (steps[0].dataset.sent && el('adult_yes').checked) {
+        for (var step = 1; step <= (unitBefore ? PARTY : 1); step += 1) { history.pushState({ step: step }, ''); }
+        show(step - 1);
     }
-
-    fill(province, places.provinces, 'Choose a province');
-    province.addEventListener('change', onProvince);
-    district.addEventListener('change', onDistrict);
-
-    // After a form error, put back the local unit the person had chosen.
-    var selected = Number(unit.dataset.selected);
-    if (selected) {
-        var m = places.municipalities.find(function (x) { return x.id === selected; });
-        var d = m && places.districts.find(function (x) { return x.id === m.district_id; });
-        if (d) {
-            province.value = d.province_id; onProvince();
-            district.value = d.id; onDistrict();
-            unit.value = m.id;
-        }
-    }
-
 })();
 
 (function () {
