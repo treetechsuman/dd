@@ -11,24 +11,27 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Landing page `/` | Mobile-first: menu, live numbers, map in the official map's style (province colours, dashed district lines, legend), voting steps, links to `/vote/` |
 | Vote page `/vote/` | "Are you 18 or over?", then home area in Nepal, then party with symbol and search; the same phone can change its vote (task 13). Voting is closed |
-| Map page `/address/` | Full-screen map with a floating information board (layout A). Live since 1 January 2027; live votes on the board are built but not published yet |
+| Map page `/address/` | Full-screen map with a floating information board (layout A). Live since 1 January 2027; the board shows live votes |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
 | Voting app | Anonymous voters, one changeable vote per election, change history; no votes yet (voting closed) |
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 15c70bb), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 57fa5a1), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
-- Publish the spam limit, the age question and the live results (built 1 January 2027), then open voting when Suman says so.
+- Open voting and schedule the daily backup: Suman said yes here on 1 January 2027; the Ponte Server session is waiting for
+  his yes in its own chat before doing both.
 - Off-site backup of the server's volume: not set up. Suman, 1 January 2027: fine on the home server while this is a test.
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, whether 5 is the right minimum before an area's result by party shows, Election Commission rules on publishing poll results, legal advice before wide launch.
 
 ## Log
 
+- **1 January 2027:** Published commit 57fa5a1 to Ponte Server (Suman: "Yeah, do it. Everything"): spam limit, "Are you 18 or
+  over?" and live votes. Tested first in the same Docker image: 60 votes at the same moment all counted. Voting still closed.
 - **1 January 2027:** Published commit 15c70bb to Ponte Server (Suman: "Yeah, publish it"): the full-screen map and the gap fix.
   Checked on the live site: new page loads, the spot near Rapti is in Rukum, voting still closed, admin page off.
 - **1 January 2027:** Before voting opens (Suman asked for all three): (1) spam limit, task 14: 20 first votes and 60 changes an
