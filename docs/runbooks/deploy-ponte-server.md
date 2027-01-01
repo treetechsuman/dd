@@ -35,7 +35,8 @@ must be 404. `/api/municipalities/` (753, no boundaries) should answer in about 
 ## Updating data later
 
 The starter database is only used on the first start. Changed party or boundary data needs its import command run
-in the container after a backup. The boundary source files aren't in the final image; copy them in if needed.
+in the container after a backup. For the gap fix of 1 January 2027: back up
+`/data/db.sqlite3`, then run `python manage.py fix_split_districts` (safe to rerun; needs no `images/`). The boundary source files aren't in the final image; copy them in if needed.
 
 ## Before opening voting
 

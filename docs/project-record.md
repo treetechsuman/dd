@@ -33,6 +33,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **1 January 2027:** Filled the gap near Rapti (Suman asked). `fix_split_districts` now adds each redrawn district's park or
+  reserve land from `address/data/reserve_land.json` (official shapes): 522 km2 of Dhorpatan Hunting Reserve to Rukum East, and
+  94 km2 of Chitwan National Park to Nawalpur, which had the same fault. No gaps are left inside Nepal. 56 tests pass. The live
+  database needs `fix_split_districts` run once after this is published.
 - **1 January 2027:** Suman asked for the address page to be a full-screen map with an information board, layout first. He chose
   layout A (floating board) from three mock-ups (`docs/mockups/`). Built: hover previews and click keeps an area on a computer;
   on a phone taps step in from province to district to local unit; "Find an area" searches all 837 names; official province

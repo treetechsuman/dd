@@ -1,5 +1,10 @@
-from django.test import TestCase
+from io import StringIO
 
+from django.core.management import call_command
+from django.test import TestCase
+from shapely.geometry import Point
+
+from address.management.commands.fix_split_districts import outline
 from address.models import District, Municipality, Province
 
 
@@ -17,3 +22,20 @@ class MapPageTests(TestCase):
         for text in ('<summary>Province 1<', '<summary>District 10<', '>Unit 10<', 'id="adBoard"'):
             self.assertContains(response, text, count=1)
         self.assertNotContains(response, '[[1.5,2.5]]')
+
+
+class SplitDistrictTests(TestCase):
+    def test_reserve_land_is_part_of_its_district_and_province(self):
+        # One square local unit per district; Rukum's touches the Dhorpatan Hunting Reserve.
+        for name, lng, lat in (('Nawalpur', 84.1, 27.6), ('Rukum', 82.9, 28.6), ('Rukum Paschim', 82.3, 28.6)):
+            province = Province.objects.create(name=f'{name} province', display_order=1)
+            district = District.objects.create(province=province, name=name, display_order=1)
+            corners = ((0, 0), (.1, 0), (.1, .1), (0, .1), (0, 0))
+            box = ' '.join(f'{lng + x},{lat + y}' for x, y in corners)
+            District.objects.filter(pk=district.pk).update(coordinate=box)
+            Municipality.objects.create(district=district, name=name, display_order=1, coordinate=box)
+        call_command('fix_split_districts', stdout=StringIO())
+        reserve = Point(83.0314, 28.7272)
+        self.assertTrue(outline(District.objects.get(name='Rukum')).contains(reserve))
+        self.assertTrue(outline(Province.objects.get(name='Rukum province')).contains(reserve))
+        self.assertFalse(outline(District.objects.get(name='Rukum Paschim')).contains(reserve))
