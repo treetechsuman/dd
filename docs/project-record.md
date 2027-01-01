@@ -9,21 +9,20 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Address data | 7 provinces, 77 districts, 753 local units (the official count) |
 | Boundaries | All provinces, districts and 753 of 753 local units. Byas (Darchula) follows the official map of 20 May 2020, with the Kalapani-Lipulekh-Limpiyadhura area |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
-| Home page `/` | Only the name, one line ("Virtual voting for Nepal. Not an official election.") and the menu: Vote, Results, About. Everything else is on `/about/`. Built 2 January 2027, **not published yet** |
+| Home page `/` | Only the name, one line ("Virtual voting for Nepal. Not an official election.") and the menu: Vote, Results, About. Everything else is on `/about/`. Live since 2 January 2027 |
 | Vote page `/vote/` | "Are you 18 or over?", then home area in Nepal, then party with symbol and search; the same phone can change its vote (task 13). Voting is open since 2 January 2027 |
-| Map page `/address/` | Full-screen map with a floating information board (layout A). Live since 1 January 2027; the board shows live votes. Not published yet (2 January 2027): while voting is open, only people who have voted see it, and voting leads straight to it |
+| Map page `/address/` | Full-screen map with a floating information board (layout A). Live since 1 January 2027; the board shows live votes. Since 2 January 2027, while voting is open, only people who have voted see it, and voting leads straight to it |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
 | Voting app | Anonymous voters, one changeable vote per election, change history. Voting is open on the live site |
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" offers the six national parties and "Other" (`use_national_parties`; live since 2 January 2027) (date blank; voting open on the live site) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 09646e9), **voting open since 2 January 2027**, hidden from search engines. SQLite on a volume, copied daily at 3:16 AM to the same PC (kept 14 days; nobody is alerted if it fails). Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit ecf8010), **voting open since 2 January 2027**, hidden from search engines. SQLite on a volume, copied daily at 3:16 AM to the same PC (kept 14 days; nobody is alerted if it fails). Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
-- Casting a vote on the live site is unproven until the first real vote (no test vote was cast there).
-- Real votes can now exist: every publish request must say "voting is open", and a change that alters the database needs a way
+- Real votes exist (1 on 2 January 2027): every publish request must say "voting is open", and a change that alters the database needs a way
   back that keeps the votes (Ponte Server won't restore an older database over them).
 - Off-site backup of the server's volume: not set up. Suman, 1 January 2027: fine on the home server while this is a test.
 - Later (Suman, 2 January 2027): a colour for each party, and the map coloured by each area's votes.
@@ -32,6 +31,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **2 January 2027:** Published commit ecf8010 to Ponte Server at 2:17 AM with Suman's OK: the simple home page, the About page and
+  results only after voting. Backed up first; voting stayed open. The first real vote had already been cast and counted
+  on the live site; it is still there after the update (1 before, 1 after). Live pages checked at phone size; the results
+  page after voting was checked only on copies, so no test vote went in.
 - **2 January 2027:** Suman asked for a very simple home page: only the name, one line saying it is virtual voting, and the menu
   (Vote, Results, About; always in view on phones). The steps, parties and privacy notes moved to a new About page; the landing
   map is gone. People see the results only after they vote: votes cast in the app, the result and the map, straight after
