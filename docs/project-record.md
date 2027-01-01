@@ -11,7 +11,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Landing page `/` | Mobile-first: menu, live numbers, map in the official map's style (province colours, dashed district lines, legend), voting steps, links to `/vote/` |
 | Vote page `/vote/` | Home area in Nepal, date of birth (AD), party with symbol and search; the same phone can change its vote (task 13). Voting is closed |
-| Map page `/address/` | Works (Bootstrap 5.1.3 styles and scripts). On a phone the side list squeezes and pushes the map down |
+| Map page `/address/` | Full-screen map with a floating information board (layout A). Built 1 January 2027, not published yet; the live site has the older page |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
 | Voting app | Anonymous voters, one changeable vote per election, change history; no votes yet (voting closed) |
@@ -33,6 +33,14 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **1 January 2027:** Suman asked for the address page to be a full-screen map with an information board, layout first. He chose
+  layout A (floating board) from three mock-ups (`docs/mockups/`). Built: hover previews and click keeps an area on a computer;
+  on a phone taps step in from province to district to local unit; "Find an area" searches all 837 names; official province
+  colours. What goes on the board is still to be decided. Not published yet. 55 tests pass.
+- **1 January 2027:** Suman found a spot near Rapti that can't be selected: 522 km2 of the Dhorpatan Hunting Reserve (the Rukum
+  East part), missing because districts were redrawn from local units and a reserve is in none. `images/local_unit.zip` has its
+  official shape, so it can be added to Rukum East and Lumbini. Other parks select their district. The live database needs the
+  same data fix, after a backup.
 - **1 January 2027:** Tunnel fault fixed: Suman restarted it at about 9:56 pm. Rechecked from the public address: 80 of 80
   requests answered, the vote page's place lists fill, and the address map draws all 837 areas in 8 seconds. Why it got stuck
   is unknown, so it could return (signs: pages hang, Cloudflare error 524). Still to fix: on a phone the address map page's

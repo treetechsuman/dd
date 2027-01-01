@@ -14,6 +14,6 @@ class MapPageTests(TestCase):
                     district=district, name=f'Unit {p}{d}', display_order=1, coordinate='[[1.5,2.5]]')
         with self.assertNumQueries(3):  # one per level, however many areas there are
             response = self.client.get('/address/')
-        for text in ('Province 1', 'District 10', 'Unit 10'):
+        for text in ('<summary>Province 1<', '<summary>District 10<', '>Unit 10<', 'id="adBoard"'):
             self.assertContains(response, text, count=1)
         self.assertNotContains(response, '[[1.5,2.5]]')

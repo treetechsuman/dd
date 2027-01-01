@@ -15,7 +15,7 @@ current state, open items and log. Work one task at a time and stop after each o
 |---|---|
 | `election/manage.py` | Run every Django command from `election/` |
 | `election/election/` | Settings and the root `urls.py`: `/` hello, `/address/` map, `/api/` REST, `/admin/` |
-| `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); map page and static JS (`functions.js`, `mymap.js`) |
+| `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); full-screen map page (extends `hello/site_base.html`) and its script `mymap.js` |
 | `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries`, `apply_2020_boundaries` (2020 official border from `images/local_unit.zip`), `fix_split_districts` (run after the other two) |
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | Self-contained `Party` app (model, admin, read-only `/api/parties/`, tests). Links nothing; other apps link to it. Always alphabetical |
@@ -61,8 +61,8 @@ run again. Ward boundaries are out of scope because there is no data source for 
 - **Repository hygiene:** virtual environments, `.pyc` files, `*.sqlite3` and `.env` are git-ignored. They
   were removed from tracking on 17 October 2026 but remain in older commits. Ask Suman before any history
   rewrite. A fresh clone has no database, so run `migrate`, `seedaddress` and `import_boundaries`.
-- The front end uses CDN libraries (Bootstrap 5.1.3, jQuery, Leaflet 1.9.4) loaded in
-  `address/templates/address/base.html`. Bump the `?v=` on the local script links when the JS changes.
+- The front end uses CDN libraries (Bootstrap 5.1.3, Leaflet 1.9.4) loaded in
+  `hello/templates/hello/site_base.html` and the map pages. Bump the `?v=` on the local script links when the JS changes.
 - Model changes need `py manage.py makemigrations` followed by `migrate`. Commit the migration files.
 
 ## Folders outside this one

@@ -1,21 +1,58 @@
-{% extends 'address/base.html' %}
+{% extends 'hello/site_base.html' %}
+{% load static %}
 
-{% block title %} This is index {% endblock%}
+{% block title %}Map of Nepal · Digital Democracy{% endblock %}
+{% block body_class %}ad-page{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<!-- Bump ?v= when these files change, so browsers don't keep an old copy -->
+<link rel="stylesheet" href="{% static 'address/css/addressstyle.css' %}?v=2">
+{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-2">
-        {% include "address/sidenav.html" %}
-    </div>       
-    <div class="col">
-        <div id="googleMap" style="width:100%;height:500px;"></div>
-        <div id="information">
-            <h3>Information</h3>
-            <h4 id="name">Name</h4>
-        </div>
+<main class="ad-stage">
+    <div id="adMap" class="ad-map" aria-label="Map of Nepal's provinces, districts and local units"></div>
+
+    <div class="ad-tools">
+        <button class="ad-tool" type="button" data-bs-toggle="offcanvas" data-bs-target="#adFinder" aria-controls="adFinder">Find an area</button>
+        <button class="ad-tool" type="button" id="adWhole">Whole country</button>
     </div>
-    
-</div><!-- row end -->
+    <p class="ad-status" id="adStatus" role="status">Loading the map…</p>
 
+    <!-- Information board: a card on the right on a computer, a panel along the bottom on a phone -->
+    <section class="ad-board" id="adBoard" aria-label="Information board">
+        <div id="adBoardEmpty">
+            <h1 class="ad-board-name">Nepal</h1>
+            <p class="ad-board-level mb-0">Choose an area on the map to see its information.</p>
+        </div>
+        <div id="adBoardArea" hidden>
+            <button class="btn-close ad-board-close" type="button" id="adBoardClose" aria-label="Close"></button>
+            <p class="ad-board-level" id="adLevel"></p>
+            <h2 class="ad-board-name" id="adName"></h2>
+            <nav class="ad-crumbs" id="adCrumbs" aria-label="This area belongs to"></nav>
+            <!-- What goes here is still to be decided (Suman, 1 January 2027: layout first) -->
+            <div class="ad-board-body" id="adBody">Information about this area will show here.</div>
+        </div>
+    </section>
+</main>
 
+<div class="offcanvas offcanvas-start" tabindex="-1" id="adFinder" aria-labelledby="adFinderTitle">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5" id="adFinderTitle">Find an area</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <label class="form-label" for="adSearch">Province, district or local unit</label>
+        <input class="form-control mb-3" id="adSearch" type="search" autocomplete="off">
+        <p id="adNoMatch" hidden>No area has that name.</p>
+        {% include "address/sidenav.html" %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="{% static 'address/js/mymap.js' %}?v=4"></script>
 {% endblock %}

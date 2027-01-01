@@ -1,19 +1,19 @@
-<ul id="myUL">
+<ul class="ad-tree" id="adTree">
   {% for province in provinces %}
-  <li><span class="box">{{province.name}}</span>
-    <ul class="nested">
+  <li><details><summary>{{province.name}}</summary>
+    <button type="button" class="ad-pick" data-area="provinces/{{province.pk}}">Show {{province.name}}</button>
+    <ul>
       {% for district in province.districts.all %}
-      <li><span class="box">{{district.name}}</span>
-        <ul class="nested">
+      <li><details><summary>{{district.name}}</summary>
+        <button type="button" class="ad-pick" data-area="districts/{{district.pk}}">Show {{district.name}} district</button>
+        <ul>
           {% for municipality in district.municipalities.all %}
-          <li>{{municipality.name}}</li>
+          <li><button type="button" class="ad-pick" data-area="municipalities/{{municipality.pk}}">{{municipality.name}}</button></li>
           {% endfor %}
-        </ul>
+        </ul></details>
       </li>
       {% endfor %}
-    </ul>
+    </ul></details>
   </li>
   {% endfor %}
 </ul>
-
-  

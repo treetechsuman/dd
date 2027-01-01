@@ -1,46 +1,211 @@
-function myMap() {
-    // Initialize the map centered on Nepal
-    var map = L.map('googleMap').setView([28.3949, 84.1240], 7);
+// Full-screen map of Nepal: provinces, districts and local units. Hover (with a mouse) or tap
+// an area to show it on the information board. Hovering is a preview; a click or tap stays.
+// On a phone, areas are too small to tap with the whole country showing, so taps step in:
+// province, then district, then local unit, zooming each time.
+(function () {
+    // The official map's province colours, as on the landing page (hello/landing.js).
+    var PROVINCE_COLOURS = {
+        'Koshi Province': '#b5ecf6', 'Madhesh Province': '#f8c3da', 'Bagmati Province': '#f8cdaa',
+        'Gandaki Province': '#f6f1b5', 'Lumbini Province': '#b7c6f3', 'Karnali Province': '#ddc0f6',
+        'Sudur-Paschim Province': '#c4f2bb'
+    };
+    var LEVELS = { provinces: 'Province', districts: 'District', municipalities: 'Local unit' };
+    var NEPAL = [[26.34, 80.05], [30.48, 88.21]];
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, DeLorme, NAVTEQ'
+    var areas = {};         // 'districts/12' -> { key, level, name, parent, shape }
+    var selected = null;    // clicked or tapped: stays on the board
+    var shown = null;       // on the board now (the selected area, or a hover preview)
+    var waiting = null;     // picked from the list before its shape had loaded
+    var highlight = null;
+
+    function el(id) { return document.getElementById(id); }
+    function onPhone() { return window.matchMedia('(max-width: 767.98px)').matches; }
+    function canHover() { return window.matchMedia('(hover: hover)').matches; }
+    function stepsIn() { return onPhone() || !canHover(); }
+
+    // Canvas keeps 837 shapes smooth on a phone.
+    var map = L.map('adMap', { preferCanvas: true, zoomSnap: 0.25 });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16, attribution: '&copy; <a href="https://www.esri.com">Esri</a>'
     }).addTo(map);
+    // Lines drawn above the areas; they never catch the mouse.
+    [['adLines', 450], ['adHighlight', 460]].forEach(function (pane) {
+        map.createPane(pane[0]).style.zIndex = pane[1];
+        map.getPane(pane[0]).style.pointerEvents = 'none';
+    });
 
-    // Draw one area, labelled with its full path (Province > District > Local unit).
-    function drawArea(area, label, style) {
-        if (area.coordinate == "") { return; }
-        style.fillColor = getRandomColor();
-        var polygon = L.polygon(buildLatLngArrayFromString(area.coordinate), style);
-        attachPolygonInfoWindow(polygon, label);
-        polygon.addTo(map);
+    // Zoom to an area, keeping it clear of the board. It is fitted again when the screen changes
+    // (a phone is turned), until the person moves the map themselves.
+    var fitted = null;
+    function zoomTo(bounds, options) {
+        fitted = bounds;
+        map.fitBounds(bounds, Object.assign(onPhone()
+            ? { paddingTopLeft: [10, 70], paddingBottomRight: [10, el('adBoard').offsetHeight + 10] }
+            // The whole country leaves the top right corner free, which is where the board is.
+            : { paddingTopLeft: [10, 70], paddingBottomRight: [bounds === NEPAL ? 20 : el('adBoard').offsetWidth + 30, 20] }, options));
+    }
+    ['pointerdown', 'wheel', 'keydown'].forEach(function (type) {
+        el('adMap').addEventListener(type, function () { fitted = null; }, { capture: true, passive: true });
+    });
+
+    // ---- Information board ----
+    function show(area) {
+        if (area === shown) { return; }
+        shown = area;
+        if (highlight) { highlight.remove(); highlight = null; }
+        el('adBoardEmpty').hidden = !!area;
+        el('adBoardArea').hidden = !area;
+        if (!area) { return; }
+
+        highlight = L.polygon(area.shape.getLatLngs(), {
+            pane: 'adHighlight', interactive: false, color: '#14213d', weight: 3, fillColor: '#1f4e8c', fillOpacity: 0.25
+        }).addTo(map);
+        el('adLevel').textContent = LEVELS[area.level];
+        el('adName').textContent = area.name;
+        var crumbs = [];
+        for (var parent = areas[area.parent]; parent; parent = areas[parent.parent]) { crumbs.unshift(parent); }
+        el('adCrumbs').replaceChildren.apply(el('adCrumbs'), crumbs.map(function (parent) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = parent.name + (parent.level === 'districts' ? ' district' : '');
+            button.addEventListener('click', function () { select(parent); zoomTo(parent.shape.getBounds()); });
+            return button;
+        }));
     }
 
-    // Each level is drawn on top of the one before. Local units come one district at a time:
-    // 79 requests in all, where asking for every area by itself took 838.
-    $.get("/api/provinces/", function(provinces) {
-        var provinceNames = {};
-        $.each(provinces, function(key, province) {
-            provinceNames[province.url] = province.name;
-            drawArea(province, province.name, {color: '#1100fc', weight: 2, opacity: 0.9, fillOpacity: 0.7});
-        });
+    function select(area) { selected = area; show(area); }
 
-        $.get("/api/districts/", function(districts) {
-            var labels = {};
-            $.each(districts, function(key, district) {
-                labels[district.url] = provinceNames[district.province] + " > " + district.name;
-                drawArea(district, labels[district.url], {color: '#fc1100', weight: 1, opacity: 0.9, fillOpacity: 0.35});
-            });
+    // The area a click or tap means: on a phone, the next level down from what is already open.
+    function pick(unit) {
+        if (!stepsIn()) { select(unit); return; }
+        var path = [];
+        for (var area = unit; area; area = areas[area.parent]) { path.unshift(area); }
+        var open = path.indexOf(selected);
+        if (open === -1 && selected) { open = path.indexOf(areas[selected.parent]); }  // a neighbour: same level
+        var next = path[Math.min(open + 1, path.length - 1)];
+        select(next);
+        zoomTo(next.shape.getBounds());
+    }
 
-            $.each(districts, function(key, district) {
-                var districtId = district.url.match(/(\d+)\/$/)[1];
-                $.get("/api/municipalities/", {district: districtId}, function(municipalities) {
-                    $.each(municipalities, function(key, municipality) {
-                        drawArea(municipality, labels[district.url] + " > " + municipality.name,
-                            {color: '#000000', weight: 0, opacity: 0.6, fillOpacity: 0.15});
-                    });
-                });
-            });
+    // Local unit borders are only clutter on a phone until it is zoomed in.
+    function unitLines() { return !onPhone() || map.getZoom() >= 7; }
+    var unitLinesOn = null;
+    map.on('zoomend', function () {
+        if (unitLinesOn === unitLines()) { return; }
+        unitLinesOn = unitLines();
+        Object.keys(areas).forEach(function (key) {
+            if (areas[key].level === 'municipalities') { areas[key].shape.setStyle({ stroke: unitLinesOn }); }
         });
     });
-}
+
+    // ---- Drawing ----
+    function toLatLngs(text) {  // "lng,lat lng,lat ..." as stored in the database
+        return text.trim().split(/\s+/).map(function (pair) {
+            var p = pair.split(',');
+            return [parseFloat(p[1]), parseFloat(p[0])];
+        });
+    }
+
+    function keyOf(url) { return url.match(/(\w+\/\d+)\/$/)[1]; }
+
+    function draw(item, parentUrl, style) {
+        if (!item.coordinate) { return; }
+        var key = keyOf(item.url);
+        var area = { key: key, level: key.split('/')[0], name: item.name, parent: parentUrl && keyOf(parentUrl) };
+        area.shape = L.polygon(toLatLngs(item.coordinate), style).addTo(map);
+        area.shape.on('click', function () { pick(area); });
+        if (canHover() && !onPhone()) {
+            area.shape.on('mouseover', function () { show(area); });
+            area.shape.on('mouseout', function () { show(selected); });
+        }
+        areas[key] = area;
+        if (waiting === key) { waiting = null; select(area); zoomTo(area.shape.getBounds()); }
+        return area;
+    }
+
+    function addLine(area, style) {
+        L.polygon(area.shape.getLatLngs(), Object.assign({ pane: 'adLines', interactive: false, fill: false }, style)).addTo(map);
+    }
+
+    // ---- Loading: provinces, then districts, then local units one district at a time ----
+    function getJson(url, lastTry) {
+        var stop = new AbortController();
+        var timer = setTimeout(function () { stop.abort(); }, 20000);
+        return fetch(url, { signal: stop.signal }).then(function (response) {
+            if (!response.ok) { throw new Error(response.status); }
+            return response.json();
+        }).finally(function () { clearTimeout(timer); }).catch(function (error) {
+            if (lastTry) { throw error; }
+            return getJson(url, true);
+        });
+    }
+
+    async function load() {
+        (await getJson('/api/provinces/')).forEach(function (province) {
+            var area = draw(province, null, {
+                stroke: false, fillColor: PROVINCE_COLOURS[province.name] || '#e3e7ec', fillOpacity: 0.85
+            });
+            if (area) { addLine(area, { color: '#222', weight: 1.8 }); }
+        });
+        el('adStatus').textContent = 'Loading districts…';
+        var districts = await getJson('/api/districts/');
+        districts.forEach(function (district) {
+            var area = draw(district, district.province, { stroke: false, fillOpacity: 0 });
+            if (area) { addLine(area, { color: '#444', weight: 1, dashArray: '4 3' }); }
+        });
+
+        el('adStatus').textContent = 'Loading local units…';
+        var queue = districts.map(function (district) { return keyOf(district.url).split('/')[1]; });
+        var failed = 0;
+        async function worker() {
+            while (queue.length) {
+                try {
+                    (await getJson('/api/municipalities/?district=' + queue.shift())).forEach(function (unit) {
+                        draw(unit, unit.district, { stroke: unitLines(), color: '#555', weight: 0.4, fillOpacity: 0 });
+                    });
+                } catch (error) { failed += 1; }
+            }
+        }
+        await Promise.all([worker(), worker(), worker(), worker()]);
+        el('adStatus').textContent = failed ? 'Some local units could not load. Refresh the page to try again.' : '';
+    }
+
+    // ---- Buttons and the area list ----
+    el('adWhole').addEventListener('click', function () { select(null); zoomTo(NEPAL); });
+    el('adBoardClose').addEventListener('click', function () { select(null); });
+
+    el('adTree').addEventListener('click', function (event) {
+        var pick = event.target.closest('.ad-pick');
+        if (!pick) { return; }
+        bootstrap.Offcanvas.getOrCreateInstance(el('adFinder')).hide();
+        var area = areas[pick.dataset.area];
+        if (area) { select(area); zoomTo(area.shape.getBounds()); } else { waiting = pick.dataset.area; }
+    });
+
+    el('adSearch').addEventListener('input', function () {
+        var words = this.value.trim().toLowerCase();
+        // A group stays when its own name matches (with everything in it) or something inside does.
+        function filter(item, parentMatches) {
+            var group = item.querySelector(':scope > details');
+            var name = (group ? group.querySelector('summary') : item).textContent.toLowerCase();
+            var matches = parentMatches || name.includes(words);
+            var inside = false;
+            if (group) {
+                group.querySelectorAll(':scope > ul > li').forEach(function (child) { inside = filter(child, matches) || inside; });
+                group.open = !!words && inside && !matches;
+            }
+            item.hidden = !(matches || inside);
+            return !item.hidden;
+        }
+        var any = false;
+        el('adTree').querySelectorAll(':scope > li').forEach(function (item) { any = filter(item, false) || any; });
+        el('adNoMatch').hidden = any;
+    });
+
+    new ResizeObserver(function () {
+        map.invalidateSize({ animate: false });
+        if (fitted) { zoomTo(fitted, { animate: false }); }
+    }).observe(el('adMap'));
+    zoomTo(NEPAL);
+    load().catch(function () { el('adStatus').textContent = 'The map could not load. Please refresh the page.'; });
+})();
