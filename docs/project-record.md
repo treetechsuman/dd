@@ -26,13 +26,13 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   [spec.md](spec.md) section 5. Voting stays closed until task 14 and a
   tested off-site backup of the server's volume are done.
 - Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
-- Suman to decide: families sharing one phone. Today one browser holds one voter, so a second family member
-  can't vote from the same phone (the spec's later "small per-device limit" idea).
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, minimum votes before a unit's result shows, Election Commission rules on publishing poll results, legal advice before wide launch.
 
 ## Log
 
+- **1 January 2027:** Suman decided: one browser counts as one voter for now. A family sharing a phone's browser gets one vote
+  between them; no phone number or name is asked for. This is how the vote page already works, so nothing changed.
 - **1 January 2027:** Filled the gap near Rapti (Suman asked). `fix_split_districts` now adds each redrawn district's park or
   reserve land from `address/data/reserve_land.json` (official shapes): 522 km2 of Dhorpatan Hunting Reserve to Rukum East, and
   94 km2 of Chitwan National Park to Nawalpur, which had the same fault. No gaps are left inside Nepal. 56 tests pass. The live
