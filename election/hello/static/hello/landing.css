@@ -97,6 +97,7 @@ h3 { font-size: 1.15rem; font-weight: 700; }
     background: var(--dd-navy); color: #fff; font-size: .95rem; margin-right: .4rem;
 }
 .dd-party-list { max-height: 26rem; overflow-y: auto; border: 1px solid var(--dd-line); border-radius: .5rem; }
+.dd-party-list-short { max-height: none; }
 .dd-party { display: grid; grid-template-columns: auto 56px 1fr; gap: 0 .75rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--dd-line); cursor: pointer; }
 .dd-party:last-of-type { border-bottom: 0; }
 .dd-party input { width: 1.25rem; height: 1.25rem; }

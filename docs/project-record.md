@@ -15,7 +15,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
 | Voting app | Anonymous voters, one changeable vote per election, change history. Voting is open on the live site |
-| Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank; voting open on the live site) |
+| Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" offers the six national parties (`use_national_parties`; not live yet, the live site still offers all 135) (date blank; voting open on the live site) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
 | Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 57fa5a1), **voting open since 2 January 2027**, hidden from search engines. SQLite on a volume, copied daily at 3:16 AM to the same PC (kept 14 days; nobody is alerted if it fails). Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
@@ -31,6 +31,13 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **2 January 2027:** Suman decided: voters choose only from the national parties, not all 135 (he first asked for the top 10). These
+  are the six that passed the 3% threshold in the House of Representatives election of 5 March 2026: Rastriya Swatantra,
+  Nepali Congress, CPN (UML), Nepali Communist Party, Shram Sanskriti and Rastriya Prajatantra. Source: Wikipedia's results table
+  and news reports, not yet checked against the Election Commission's own table. Built as `elections/national.py` and the
+  command `use_national_parties`, which changes nothing if another party already has a vote. The other 129 stay in the
+  database. The vote and home pages say which parties these are; the short list shows in full, with no search box. 71 tests
+  pass and a vote on a copy of the database showed in the results. Not published yet.
 - **2 January 2027:** Voting opened on the live site at 12:07 AM, with a daily backup at 3:16 AM on the same PC. Suman said yes to
   both in the Ponte Server session. Checked from the public address: voting open, the vote button is switched on, 0 votes.
 - **1 January 2027:** Published commit 57fa5a1 to Ponte Server (Suman: "Yeah, do it. Everything"): spam limit, "Are you 18 or

@@ -95,11 +95,17 @@
             <!-- 3. Party -->
             <fieldset class="dd-vote-step">
                 <legend>{% if not voter %}<b>3</b> {% endif %}The party you would vote for</legend>
-                <p class="small text-muted">All {{ parties|length }} parties in alphabetical order. Search by name or symbol.</p>
+                <p class="small text-muted">
+                    {% if national_only %}The {{ parties|length }} national parties: those that passed the 3% threshold in the March 2026 election. In alphabetical order.
+                    {% else %}All {{ parties|length }} parties in alphabetical order.{% endif %}
+                    {% if show_search %}Search by name or symbol.{% endif %}
+                </p>
+                {% if show_search %}
                 <input type="search" id="partySearch" class="form-control form-control-lg mb-2"
                        placeholder="Search parties" aria-label="Search parties" autocomplete="off">
+                {% endif %}
                 {% for e in form.party.errors %}<div class="invalid-feedback d-block mb-2">{{ e }}</div>{% endfor %}
-                <div class="dd-party-list" id="partyList" role="radiogroup" aria-label="Parties">
+                <div class="dd-party-list{% if not show_search %} dd-party-list-short{% endif %}" id="partyList" role="radiogroup" aria-label="Parties">
                     {% for party in parties %}
                     <label class="dd-party" data-search="{{ party.name|lower }} {{ party.name_ne|lower }} {{ party.symbol_name|lower }} {{ party.abbreviation|lower }}">
                         <input type="radio" name="party" value="{{ party.pk }}"

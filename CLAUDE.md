@@ -41,7 +41,7 @@ py manage.py import_boundaries
 py manage.py apply_2020_boundaries   (official 2020 border: Byas, Darchula)
 py manage.py fix_split_districts     (Nawalpur, Rukum East/West: drop pre-2015 outlines)
 py manage.py import_parties party/data/ecn_parties_2083-01-30.csv
-py manage.py add_parties_to_election
+py manage.py use_national_parties    (voters choose from the six national parties; add_parties_to_election offers all 135)
 py manage.py link_party_symbols      (symbol pictures in party/static/party/symbols/)
 py manage.py runserver
 py manage.py test         (run the tests)

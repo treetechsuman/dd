@@ -1,10 +1,15 @@
+from io import StringIO
+
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import IntegrityError
 from django.test import RequestFactory, TestCase, override_settings
 
 from address.models import District, Municipality, Province
 from elections.models import Election
+from elections.national import NATIONAL_PARTIES
 from party.models import INACTIVE, Party
 from voting.limits import client_address
 from voting.models import Vote, VoteChange, Voter
@@ -374,3 +379,54 @@ class SpamLimitTests(TestCase):
     def test_the_address_itself_is_not_kept(self):
         self.new_browser_votes()
         self.assertFalse([key for key in cache._cache if '203.0.113.5' in key])
+
+
+class NationalPartiesTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.election = Election.objects.get(name='Local Level Election 2027')
+        cls.national = [Party.objects.create(name=name, ecn_registration_number=number)
+                        for number, name in NATIONAL_PARTIES.items()]
+        cls.small = Party.objects.create(name='Small Party', ecn_registration_number='1')
+        cls.election.parties.add(cls.small, *cls.national)
+        province = Province.objects.create(name='Koshi Province', display_order=1)
+        district = District.objects.create(province=province, name='Jhapa', display_order=1)
+        cls.unit = Municipality.objects.create(district=district, name='Damak', display_order=1)
+
+    def run_command(self):
+        call_command('use_national_parties', stdout=StringIO())
+
+    def test_only_national_parties_are_offered_and_the_pages_say_so(self):
+        self.assertNotContains(self.client.get('/vote/'), 'national parties')
+        self.run_command()
+        self.run_command()  # safe to rerun
+        page = self.client.get('/vote/')
+        self.assertEqual([p.name for p in page.context['parties']], sorted(NATIONAL_PARTIES.values()))
+        self.assertContains(page, 'The 6 national parties')
+        self.assertNotContains(page, 'id="partySearch"')
+        self.assertContains(self.client.get('/'), 'the 6 national parties')
+        self.assertTrue(Party.objects.filter(pk=self.small.pk).exists())
+
+    def test_a_vote_for_another_party_is_refused(self):
+        self.run_command()
+        self.election.voting_open = True
+        self.election.save()
+        cache.clear()
+        answers = {'adult': 'yes', 'municipality': self.unit.pk}
+        self.assertContains(self.client.post('/vote/', {**answers, 'party': self.small.pk}), 'Pick a party from the list.')
+        self.assertEqual(Vote.objects.count(), 0)
+        self.assertEqual(self.client.post('/vote/', {**answers, 'party': self.national[0].pk}).status_code, 302)
+        self.assertEqual(Vote.objects.count(), 1)
+
+    def test_changes_nothing_when_another_party_already_has_a_vote(self):
+        voter = Voter.objects.create(municipality=self.unit, is_adult=True)
+        Vote.objects.create(voter=voter, election=self.election, party=self.small, municipality=self.unit)
+        with self.assertRaisesMessage(CommandError, 'other parties: 1'):
+            self.run_command()
+        self.assertEqual(self.election.parties.count(), 7)
+
+    def test_changes_nothing_when_a_national_party_is_missing(self):
+        Party.objects.filter(ecn_registration_number='38').update(status=INACTIVE)
+        with self.assertRaisesMessage(CommandError, 'Nepali Congress'):
+            self.run_command()
+        self.assertEqual(self.election.parties.count(), 7)

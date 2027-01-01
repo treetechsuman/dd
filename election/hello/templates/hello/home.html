@@ -25,7 +25,7 @@
 <section class="container dd-stats">
     <div class="row g-3">
         <div class="col-6 col-md-3"><div class="dd-stat"><span>{{ local_unit_count }}</span>local units</div></div>
-        <div class="col-6 col-md-3"><div class="dd-stat"><span>{{ party_count }}</span>registered parties</div></div>
+        <div class="col-6 col-md-3"><div class="dd-stat"><span>{{ party_count }}</span>{% if national_only %}national parties{% else %}parties{% endif %}</div></div>
         <div class="col-6 col-md-3"><div class="dd-stat"><span>7</span>provinces</div></div>
         <div class="col-6 col-md-3">
             <div class="dd-stat">
@@ -87,9 +87,10 @@
         <div class="col-md-4" id="parties">
             <div class="dd-card">
                 <h3>Parties</h3>
-                <p>All {{ party_count }} parties registered with the Election Commission of Nepal, listed
-                    alphabetically. No party is ever placed first.</p>
-                <a href="/api/parties/" class="dd-link">See the list →</a>
+                <p>{% if national_only %}You can choose from the {{ party_count }} national parties: those that passed the
+                    3% threshold in the March 2026 election.{% else %}You can choose from {{ party_count }} parties.{% endif %}
+                    They are listed alphabetically; no party is ever placed first.</p>
+                <a href="/vote/" class="dd-link">See the parties →</a>
             </div>
         </div>
         <div class="col-md-4">
