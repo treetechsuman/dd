@@ -41,8 +41,8 @@ VALID_UNIT_TYPES = {"Gaunpalika", "Nagarpalika", "Upamahanagarpalika", "Mahanaga
 TYPE_SUFFIX = {
     "Gaunpalika": "Rural Municipality",
     "Nagarpalika": "Municipality",
-    "Upamahanagarpalika": "Sub-Metropolitian City",
-    "Mahanagarpalika": "Metropolitian City",
+    "Upamahanagarpalika": "Sub-Metropolitan City",
+    "Mahanagarpalika": "Metropolitan City",
 }
 
 # KML DISTRICT values (normalized: underscores->spaces, lowercased) that

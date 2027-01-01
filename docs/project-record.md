@@ -22,7 +22,6 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Spelling in the place data: 17 city names say "Metropolitian" (should be "Metropolitan"): 6 metropolitan and 11 sub-metropolitan.
 - Real votes exist (1 on 2 January 2027): every publish request must say "voting is open", and a change that alters the database needs a way
   back that keeps the votes (Ponte Server won't restore an older database over them).
 - Off-site backup of the server's volume: not set up. Suman, 1 January 2027: fine on the home server while this is a test.
@@ -32,6 +31,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **2 January 2027:** Fixed the spelling of 17 city names ("Metropolitian" to "Metropolitan": 6 metropolitan, 11 sub-metropolitan), with
+  Suman's OK. Migration `address/0006` runs by itself when the live site starts; `address.json` is fixed too. On a copy with a vote
+  in it, only the 17 names changed. 74 tests pass. Not published yet.
 - **2 January 2027:** Published commit 3c7777b to Ponte Server at 2:57 AM with Suman's OK: the Vote button and one question per
   screen. Backed up first; voting stayed open; 1 vote before and after. All five steps checked on the live site at phone
   size, up to Submit (not pressed).

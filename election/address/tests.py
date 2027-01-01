@@ -1,5 +1,7 @@
+from importlib import import_module
 from io import StringIO
 
+from django.apps import apps
 from django.core.management import call_command
 from django.test import TestCase
 from shapely.geometry import Point
@@ -39,3 +41,14 @@ class SplitDistrictTests(TestCase):
         self.assertTrue(outline(District.objects.get(name='Rukum')).contains(reserve))
         self.assertTrue(outline(Province.objects.get(name='Rukum province')).contains(reserve))
         self.assertFalse(outline(District.objects.get(name='Rukum Paschim')).contains(reserve))
+
+
+class SpellingTests(TestCase):
+    def test_metropolitan_is_fixed_and_nothing_else_changes(self):
+        province = Province.objects.create(name='Bagmati Province', display_order=1)
+        district = District.objects.create(province=province, name='Kathmandu', display_order=1)
+        before = ['Kathmandu Metropolitian City', 'Hetauda Sub-Metropolitian City', 'Kirtipur Municipality']
+        units = [Municipality.objects.create(district=district, name=name, display_order=1) for name in before]
+        import_module('address.migrations.0006_fix_metropolitan_spelling').fix_spelling(apps, None)
+        self.assertEqual([Municipality.objects.get(pk=unit.pk).name for unit in units],
+                         ['Kathmandu Metropolitan City', 'Hetauda Sub-Metropolitan City', 'Kirtipur Municipality'])
