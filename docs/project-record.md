@@ -33,6 +33,10 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **1 January 2027:** Tunnel fault fixed: Suman restarted it at about 9:56 pm. Rechecked from the public address: 80 of 80
+  requests answered, the vote page's place lists fill, and the address map draws all 837 areas in 8 seconds. Why it got stuck
+  is unknown, so it could return (signs: pages hang, Cloudflare error 524). Still to fix: on a phone the address map page's
+  side list pushes the map down and the information panel covers most of it.
 - **1 January 2027:** Fixed the slow address map page (`/address/`) and published it with Suman's OK (commit 2499c24). The page made 833 database queries and
   loaded every boundary; it now makes 3 and builds in 0.16 seconds (was 2.9 on the same computer), with the same side list.
   The map asks for local units one district at a time: 79 requests instead of 838, all 837 shapes in about 3 seconds
