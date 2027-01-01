@@ -2,18 +2,14 @@
   {% for province in provinces %}
   <li><span class="box">{{province.name}}</span>
     <ul class="nested">
-      {% for district in districts %}
-      {% if district.province.pk == province.pk %}
+      {% for district in province.districts.all %}
       <li><span class="box">{{district.name}}</span>
         <ul class="nested">
-          {% for municipality in municipalities %}
-          {% if municipality.district.pk == district.pk %}
+          {% for municipality in district.municipalities.all %}
           <li>{{municipality.name}}</li>
-          {% endif %}
           {% endfor %}
         </ul>
-      </li> 
-      {% endif %}
+      </li>
       {% endfor %}
     </ul>
   </li>

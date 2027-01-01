@@ -33,6 +33,13 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **1 January 2027:** Fixed the slow address map page (`/address/`), not published yet. The page made 833 database queries and
+  loaded every boundary; it now makes 3 and builds in 0.16 seconds (was 2.9 on the same computer), with the same side list.
+  The map asks for local units one district at a time: 79 requests instead of 838, all 837 shapes in about 3 seconds
+  locally. On the live site only 442 shapes had drawn after 50 seconds. 55 tests pass.
+- **1 January 2027:** Suman reported the site not working on his phone. About a quarter of requests through Ponte Server's
+  Cloudflare Tunnel hang, on every site tried; this app answers normally when reached directly. Reported to the Ponte
+  Server session.
 - **26 December 2026:** Fixed the slow full list of local units (`/api/municipalities/`): it leaves out the boundaries, so it is
   about 9 KB and takes 0.4 seconds on the development copy (was 7 to 10 seconds on the test server copy). One district's
   list and single units still include them, so the maps are unchanged. The API's own sign-in page now follows the admin

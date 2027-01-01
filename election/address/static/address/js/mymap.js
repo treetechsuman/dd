@@ -7,76 +7,40 @@ function myMap() {
         attribution: '&copy; <a href="https://www.esri.com">Esri</a> &mdash; Esri, DeLorme, NAVTEQ'
     }).addTo(map);
 
-    //get data of province from backend
-    $.get("/api/provinces/", function(provinces, status){
-        //loop through province data
+    // Draw one area, labelled with its full path (Province > District > Local unit).
+    function drawArea(area, label, style) {
+        if (area.coordinate == "") { return; }
+        style.fillColor = getRandomColor();
+        var polygon = L.polygon(buildLatLngArrayFromString(area.coordinate), style);
+        attachPolygonInfoWindow(polygon, label);
+        polygon.addTo(map);
+    }
+
+    // Each level is drawn on top of the one before. Local units come one district at a time:
+    // 79 requests in all, where asking for every area by itself took 838.
+    $.get("/api/provinces/", function(provinces) {
+        var provinceNames = {};
         $.each(provinces, function(key, province) {
-            var provinceLabel = province.name;
+            provinceNames[province.url] = province.name;
+            drawArea(province, province.name, {color: '#1100fc', weight: 2, opacity: 0.9, fillOpacity: 0.7});
+        });
 
-            //if province coordinate is not empty
-            if(province.coordinate!=""){
-                var provinceCoordinate = buildLatLngArrayFromString(province.coordinate);
-                var provincePolygon = L.polygon(provinceCoordinate, {
-                    color: '#1100fc',
-                    weight: 2,
-                    opacity: 0.9,
-                    fillColor: getRandomColor(),
-                    fillOpacity: 0.7
-                });
-                attachPolygonInfoWindow(provincePolygon,provinceLabel)
-                provincePolygon.addTo(map);
-            }
+        $.get("/api/districts/", function(districts) {
+            var labels = {};
+            $.each(districts, function(key, district) {
+                labels[district.url] = provinceNames[district.province] + " > " + district.name;
+                drawArea(district, labels[district.url], {color: '#fc1100', weight: 1, opacity: 0.9, fillOpacity: 0.35});
+            });
 
-            //loop through districts data
-            $.each(province.districts,function(key,districtUrl){
-                //get request for individual district
-                $.get(districtUrl,function(district,status){
-                    var districtLabel = provinceLabel + " > " + district.name;
-
-                    //district level
-                    // if district coordinate is not empty
-                    if(district.coordinate!=""){
-                        //convert string to coordinates array
-                        var districCoordinate = buildLatLngArrayFromString(district.coordinate);
-                        // Construct the polygon.
-                        var districPolygon = L.polygon(districCoordinate, {
-                            color: '#fc1100',
-                            weight: 1,
-                            opacity: 0.9,
-                            fillColor: getRandomColor(),
-                            fillOpacity: 0.35
-                        });
-                        attachPolygonInfoWindow(districPolygon,districtLabel)
-                        //draw polygon on map
-                        districPolygon.addTo(map);
-                    }
-
-                    //loop through Municipaliteis data
-                    $.each(district.municipalities,function(key,municipalityUrl){
-                        //get request for individual municipality
-                        $.get(municipalityUrl,function(municipality,status){
-                            if(municipality.coordinate!=""){
-                                //convert string to coordinates array
-                                var municipalityCoordinate = buildLatLngArrayFromString(municipality.coordinate);
-                                var municipalityLabel = districtLabel + " > " + municipality.name;
-
-                                // Construct the polygon.
-                                var municipalityPolygon = L.polygon(municipalityCoordinate, {
-                                    color: '#000000',
-                                    weight: 0,
-                                    opacity: 0.6,
-                                    fillColor: getRandomColor(),
-                                    fillOpacity: 0.15
-                                });
-                                attachPolygonInfoWindow(municipalityPolygon,municipalityLabel)
-                                municipalityPolygon.addTo(map);
-                            }
-                        });
+            $.each(districts, function(key, district) {
+                var districtId = district.url.match(/(\d+)\/$/)[1];
+                $.get("/api/municipalities/", {district: districtId}, function(municipalities) {
+                    $.each(municipalities, function(key, municipality) {
+                        drawArea(municipality, labels[district.url] + " > " + municipality.name,
+                            {color: '#000000', weight: 0, opacity: 0.6, fillOpacity: 0.15});
                     });
                 });
             });
-        });//end of each loop
-    });//end of get province
-
-
-    }//end mymap function
+        });
+    });
+}
