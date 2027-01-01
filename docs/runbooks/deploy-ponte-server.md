@@ -51,6 +51,9 @@ python manage.py election_switches --results hidden    or shown
 The spam limit counts by visitor address, which it takes from Cloudflare's `CF-Connecting-IP` header. So the port must
 stay on `127.0.0.1`, reached only through Cloudflare, and gunicorn must stay at one worker (`deploy/start.sh`).
 
+**Voting is open since 2 January 2027.** Say so in every publish request. A change that alters the database needs a way back
+that keeps the votes: never restore an older database over real votes. A copy is made daily at 3:16 AM on the same PC.
+
 An off-site backup of the volume is still to come; Suman accepted that for the test (1 January 2027). The other open
 questions are in [project-record.md](../project-record.md).
 
