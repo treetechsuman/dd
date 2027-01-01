@@ -28,7 +28,7 @@ Leave `DJANGO_DEBUG` unset (off). Bind the port to `127.0.0.1` only. Cloudflare 
 
 ## Checks after publishing
 
-`/healthz`, `/` (753 local units, 6 national parties), `/vote/` (asks "Are you 18 or over?"; six parties with symbols, then Other), `/api/results/`,
+`/healthz`, `/` (the name, one line and the menu), `/about/` (753 local units, 6 national parties), `/vote/` (asks "Are you 18 or over?"; six parties with symbols, then Other), `/address/` ("Vote first" while voting is open), `/api/results/`,
 `/api/provinces/` (7), and `/admin/` and `/api/api-auth/login/`
 must be 404. `/api/municipalities/` (753, no boundaries) should answer in about a second.
 

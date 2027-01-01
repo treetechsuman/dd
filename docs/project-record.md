@@ -9,9 +9,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Address data | 7 provinces, 77 districts, 753 local units (the official count) |
 | Boundaries | All provinces, districts and 753 of 753 local units. Byas (Darchula) follows the official map of 20 May 2020, with the Kalapani-Lipulekh-Limpiyadhura area |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
-| Landing page `/` | Mobile-first: menu, live numbers, map in the official map's style (province colours, dashed district lines, legend), voting steps, links to `/vote/` |
+| Home page `/` | Only the name, one line ("Virtual voting for Nepal. Not an official election.") and the menu: Vote, Results, About. Everything else is on `/about/`. Built 2 January 2027, **not published yet** |
 | Vote page `/vote/` | "Are you 18 or over?", then home area in Nepal, then party with symbol and search; the same phone can change its vote (task 13). Voting is open since 2 January 2027 |
-| Map page `/address/` | Full-screen map with a floating information board (layout A). Live since 1 January 2027; the board shows live votes |
+| Map page `/address/` | Full-screen map with a floating information board (layout A). Live since 1 January 2027; the board shows live votes. Not published yet (2 January 2027): while voting is open, only people who have voted see it, and voting leads straight to it |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
 | Voting app | Anonymous voters, one changeable vote per election, change history. Voting is open on the live site |
@@ -26,11 +26,18 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 - Real votes can now exist: every publish request must say "voting is open", and a change that alters the database needs a way
   back that keeps the votes (Ponte Server won't restore an older database over them).
 - Off-site backup of the server's volume: not set up. Suman, 1 January 2027: fine on the home server while this is a test.
-- Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
+- Later (Suman, 2 January 2027): a colour for each party, and the map coloured by each area's votes.
+- Later: simplify boundary outlines for the map (districts are 1.85 MB, provinces 0.9 MB).
 - Waiting on Suman: local election date, whether 5 is the right minimum before an area's result by party shows, Election Commission rules on publishing poll results, legal advice before wide launch.
 
 ## Log
 
+- **2 January 2027:** Suman asked for a very simple home page: only the name, one line saying it is virtual voting, and the menu
+  (Vote, Results, About; always in view on phones). The steps, parties and privacy notes moved to a new About page; the landing
+  map is gone. People see the results only after they vote: votes cast in the app, the result and the map, straight after
+  voting, with a thank-you note and a link to their own area (the separate thank-you page is gone). When voting is closed,
+  everyone can see the results. 73 tests pass; voting, changing a vote and the results checked at phone and computer size on a
+  copy of the database. No database change. Not published yet.
 - **2 January 2027:** Published commit 09646e9 to Ponte Server with Suman's OK: voters choose from the six national parties or
   Other. Backed up first; voting stayed open; 0 votes before and after. Checked on the live site at phone size: the form
   works up to the Submit button (not pressed, so no test vote).

@@ -1,5 +1,6 @@
 from io import StringIO
 
+from django.core import signing
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
@@ -14,6 +15,7 @@ from party.models import INACTIVE, Party
 from voting.limits import client_address
 from voting.models import Vote, VoteChange, Voter
 from voting.services import cast_vote
+from voting.visitor import VOTER_COOKIE, VOTER_COOKIE_SALT
 
 
 class CastVoteTests(TestCase):
@@ -134,20 +136,40 @@ class VotePageTests(TestCase):
         self.assertContains(response, 'Voting is not open')
         self.assertEqual((Voter.objects.count(), Vote.objects.count()), (0, 0))
 
-    def test_valid_vote_is_saved_and_thanks_page_shows_it(self):
+    def test_valid_vote_is_saved_and_the_results_page_says_thank_you_once(self):
         self.open_voting()
         response = self.post()
-        self.assertRedirects(response, '/vote/done/')
+        self.assertRedirects(response, '/address/', fetch_redirect_response=False)
         vote = Vote.objects.get()
         self.assertEqual((vote.party, vote.municipality), (self.congress, self.unit))
-        done = self.client.get('/vote/done/')
-        self.assertContains(done, 'Nepali Congress')
-        self.assertContains(done, 'Mechinagar, Jhapa')
-        self.assertContains(done, f'/address/#municipalities/{self.unit.pk}')  # straight to their own result
+        page = self.client.get('/address/')
+        self.assertContains(page, 'Thank you, your vote is saved')
+        self.assertContains(page, f'id="adMine" data-area="municipalities/{self.unit.pk}"')  # to their own result
+        self.assertContains(page, 'See Mechinagar')
+        self.assertNotContains(self.client.get('/address/'), 'Thank you')
+
+    def test_results_are_only_for_people_who_have_voted(self):
+        self.open_voting()
+        page = self.client.get('/address/')
+        self.assertContains(page, 'Vote first to see the results')
+        self.assertNotContains(page, 'id="adMap"')
+        self.assertIn('no-store', page['Cache-Control'])
+        locked = self.client.get('/api/results/').json()
+        self.assertTrue(locked['vote_first'])
+        self.assertNotIn('areas', locked)
+        self.post()
+        self.assertContains(self.client.get('/address/'), 'id="adMap"')
+        self.assertEqual(self.client.get('/api/results/').json()['areas']['nepal'], {'votes': 1})
+        someone_else = self.client_class()
+        self.assertContains(someone_else.get('/address/'), 'Vote first')
+        self.assertNotIn('areas', someone_else.get('/api/results/').json())
+        # Voting closed: nobody could vote to get in, so everyone may look.
+        Election.objects.filter(pk=self.election.pk).update(voting_open=False)
+        self.assertContains(someone_else.get('/address/'), 'id="adMap"')
+        self.assertIn('areas', someone_else.get('/api/results/').json())
 
     def test_a_vote_shows_in_the_results_at_once(self):
         self.open_voting()
-        self.assertNotIn('nepal', self.client.get('/api/results/').json()['areas'])
         self.post()
         area = f'municipalities/{self.unit.pk}'
         self.assertEqual(self.client.get('/api/results/').json()['areas'][area]['votes'], 1)
@@ -175,9 +197,6 @@ class VotePageTests(TestCase):
         response = self.post(party=other.pk)
         self.assertContains(response, 'Pick a party from the list.')
         self.assertEqual(Vote.objects.count(), 0)
-
-    def test_done_page_without_a_vote_goes_back_to_the_form(self):
-        self.assertRedirects(self.client.get('/vote/done/'), '/vote/')
 
 
 class ReturningVoterTests(TestCase):
@@ -224,11 +243,11 @@ class ReturningVoterTests(TestCase):
     def test_changing_vote_keeps_one_voter_and_one_vote(self):
         self.first_vote()
         response = self.client.post('/vote/', {'party': self.uml.pk})
-        self.assertRedirects(response, '/vote/done/')
+        self.assertRedirects(response, '/address/', fetch_redirect_response=False)
         self.assertEqual((Voter.objects.count(), Vote.objects.count()), (1, 1))
         self.assertEqual(Vote.objects.get().party, self.uml)
         self.assertEqual(VoteChange.objects.count(), 2)
-        self.assertContains(self.client.get('/vote/done/'), 'Your vote is changed')
+        self.assertContains(self.client.get('/address/'), 'Your vote is changed')
 
     def test_home_area_cannot_be_changed_by_a_returning_voter(self):
         self.first_vote()
@@ -241,7 +260,7 @@ class ReturningVoterTests(TestCase):
     def test_same_party_again_says_unchanged(self):
         self.first_vote()
         self.client.post('/vote/', {'party': self.congress.pk})
-        self.assertContains(self.client.get('/vote/done/'), 'the same as before')
+        self.assertContains(self.client.get('/address/'), 'the same as before')
         self.assertEqual(VoteChange.objects.count(), 1)
 
     def test_forged_or_unknown_cookie_is_treated_as_a_new_voter(self):
@@ -274,6 +293,8 @@ class ResultsTests(TestCase):
         for _ in range(times):
             voter = Voter.objects.create(municipality=place, is_adult=True)
             cast_vote(voter, self.election, party)
+        # This browser belongs to the last voter, so it may see the results.
+        self.client.cookies[VOTER_COOKIE] = signing.get_cookie_signer(salt=VOTER_COOKIE + VOTER_COOKIE_SALT).sign(str(voter.pk))
         return voter
 
     def get(self):
@@ -405,8 +426,8 @@ class NationalPartiesTests(TestCase):
         self.assertContains(page, 'Any party not listed here', count=1)
         self.assertContains(page, 'The 6 national parties')
         self.assertNotContains(page, 'id="partySearch"')
-        self.assertContains(self.client.get('/'), 'the 6 national parties')
-        self.assertContains(self.client.get('/'), 'choose Other')
+        self.assertContains(self.client.get('/about/'), 'the 6 national parties')
+        self.assertContains(self.client.get('/about/'), 'choose Other')
         self.assertTrue(Party.objects.filter(pk=self.small.pk).exists())
 
     def test_a_vote_for_another_party_is_refused(self):

@@ -1,14 +1,14 @@
 {% extends 'hello/site_base.html' %}
 {% load static %}
 
-{% block title %}Map of Nepal · Digital Democracy{% endblock %}
+{% block title %}Results · Digital Democracy Nepal{% endblock %}
 {% block body_class %}ad-page{% endblock %}
 {% block footer %}{% endblock %}
 
 {% block head_extra %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <!-- Bump ?v= when these files change, so browsers don't keep an old copy -->
-<link rel="stylesheet" href="{% static 'address/css/addressstyle.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'address/css/addressstyle.css' %}?v=4">
 {% endblock %}
 
 {% block content %}
@@ -23,9 +23,15 @@
 
     <!-- Information board: a card on the right on a computer, a panel along the bottom on a phone -->
     <section class="ad-board" id="adBoard" aria-label="Information board">
+        {% if last_vote %}
+        <div class="ad-thanks" role="status">
+            <b>✓ {% if last_vote.outcome == 'changed' %}Your vote is changed.{% elif last_vote.outcome == 'unchanged' %}Your vote is the same as before.{% else %}Thank you, your vote is saved.{% endif %}</b>
+            <button type="button" class="ad-mine" id="adMine" data-area="{{ last_vote.area }}">See {{ last_vote.place }}</button>
+        </div>
+        {% endif %}
         <div id="adBoardEmpty">
             <h1 class="ad-board-name">Nepal</h1>
-            <p class="ad-board-level mb-0">Choose an area on the map to see its votes.</p>
+            <p class="ad-board-level mb-0">All votes so far. Choose an area on the map to see its votes.</p>
         </div>
         <div id="adBoardArea" hidden>
             <button class="btn-close ad-board-close" type="button" id="adBoardClose" aria-label="Close"></button>
@@ -54,5 +60,5 @@
 
 {% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script src="{% static 'address/js/mymap.js' %}?v=6"></script>
+<script src="{% static 'address/js/mymap.js' %}?v=7"></script>
 {% endblock %}

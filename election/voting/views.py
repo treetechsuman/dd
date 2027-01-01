@@ -12,13 +12,7 @@ from voting.limits import CHANGE_VOTE, NEW_VOTE, allow_vote
 from voting.models import Vote, Voter
 from voting.results import forget_results, live_results
 from voting.services import cast_vote
-
-# The browser keeps the anonymous voter id in a signed cookie, so the same phone can come
-# back and change its vote. Signed means it can't be edited or made up; it is a convenience,
-# not fraud protection (docs/spec.md, section 4).
-VOTER_COOKIE = 'dd_voter'
-VOTER_COOKIE_SALT = 'voting.voter'
-VOTER_COOKIE_MAX_AGE = 5 * 365 * 24 * 60 * 60  # about five years, one election term
+from voting.visitor import must_vote_first, remember_voter, voter_from_cookie
 
 
 def places():
@@ -29,23 +23,6 @@ def places():
         'districts': list(District.objects.order_by('name').values('id', 'name', 'province_id')),
         'municipalities': list(Municipality.objects.order_by('name').values('id', 'name', 'district_id')),
     }
-
-
-def voter_from_cookie(request):
-    voter_id = request.get_signed_cookie(VOTER_COOKIE, default=None, salt=VOTER_COOKIE_SALT)
-    if not voter_id:
-        return None
-    try:
-        return Voter.objects.select_related('municipality__district').get(pk=voter_id)
-    except (Voter.DoesNotExist, ValidationError, ValueError):
-        return None
-
-
-def remember_voter(request, response, voter):
-    response.set_signed_cookie(
-        VOTER_COOKIE, str(voter.pk), salt=VOTER_COOKIE_SALT, max_age=VOTER_COOKIE_MAX_AGE,
-        httponly=True, samesite='Lax', secure=request.is_secure(),
-    )
 
 
 def vote(request):
@@ -86,15 +63,13 @@ def vote(request):
                 outcome = 'saved'
             else:
                 outcome = 'changed' if changed else 'unchanged'
+            # The results page thanks them, once.
             request.session['last_vote'] = {
-                'party': vote_obj.party.name,
-                'symbol': vote_obj.party.symbol_name,
-                'place': f'{vote_obj.municipality.name}, {vote_obj.municipality.district.name}',
+                'place': vote_obj.municipality.name,
                 'area': f'municipalities/{vote_obj.municipality_id}',
-                'election': election.name,
                 'outcome': outcome,
             }
-            response = redirect('vote_done')
+            response = redirect('index')
             if is_new_voter:
                 remember_voter(request, response, voter)
             return response
@@ -117,13 +92,7 @@ def vote(request):
 @require_safe
 def results(request):
     """Live results for the map's information board (/api/results/)."""
-    response = JsonResponse(live_results(Election.objects.active().filter(level=LOCAL).first()))
+    election = Election.objects.active().filter(level=LOCAL).first()
+    response = JsonResponse(live_results(election, vote_first=must_vote_first(request, election)))
     response['Cache-Control'] = 'no-store'
     return response
-
-
-def vote_done(request):
-    last_vote = request.session.get('last_vote')
-    if not last_vote:
-        return redirect('vote')
-    return render(request, 'voting/done.html', {'last_vote': last_vote})

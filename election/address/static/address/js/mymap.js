@@ -3,7 +3,7 @@
 // On a phone, areas are too small to tap with the whole country showing, so taps step in:
 // province, then district, then local unit, zooming each time.
 (function () {
-    // The official map's province colours, as on the landing page (hello/landing.js).
+    // The official map's province colours.
     var PROVINCE_COLOURS = {
         'Koshi Province': '#b5ecf6', 'Madhesh Province': '#f8c3da', 'Bagmati Province': '#f8cdaa',
         'Gandaki Province': '#f6f1b5', 'Lumbini Province': '#b7c6f3', 'Karnali Province': '#ddc0f6',
@@ -74,7 +74,12 @@
         }));
     }
 
-    function select(area) { selected = area; show(area); }
+    function select(area) {
+        var thanks = document.querySelector('.ad-thanks');
+        if (area && thanks) { thanks.remove(); }  // read by now, and it would sit under the close button
+        selected = area;
+        show(area);
+    }
 
     // ---- Live votes for the area on the board (or the whole country) ----
     var SHORT_LIST = 5;
@@ -93,14 +98,17 @@
         if (!results) { return; }
         var box = document.createDocumentFragment();
         var area = (results.areas || {})[shown ? shown.key : 'nepal'];
-        if (!results.results_public) {
+        if (results.vote_first) {
+            add(box, 'p', 'Vote first to see the results.', 'mb-0');
+        } else if (!results.results_public) {
             add(box, 'p', 'Results are not being shown at the moment.', 'mb-0');
         } else if (!area) {
             add(box, 'p', results.voting_open ? 'No votes here yet.' : 'No votes yet. Voting is not open.', 'mb-0');
         } else {
             var total = add(box, 'p', '', 'ad-votes-total');
             add(total, 'b', area.votes.toLocaleString('en-AU'));
-            total.append(area.votes === 1 ? ' person has voted' : ' people have voted');
+            total.append(shown ? (area.votes === 1 ? ' person has voted' : ' people have voted')
+                : (area.votes === 1 ? ' vote cast in this app' : ' votes cast in this app'));
             if (area.parties) {
                 var list = add(box, 'ul', '', 'ad-results');
                 area.parties.slice(0, allParties ? undefined : SHORT_LIST).forEach(function (row) {
@@ -236,13 +244,17 @@
     el('adWhole').addEventListener('click', function () { select(null); zoomTo(NEPAL); });
     el('adBoardClose').addEventListener('click', function () { select(null); });
 
+    function open(key) {
+        var area = areas[key];
+        if (area) { select(area); zoomTo(area.shape.getBounds()); } else { waiting = key; }
+    }
     el('adTree').addEventListener('click', function (event) {
         var pick = event.target.closest('.ad-pick');
         if (!pick) { return; }
         bootstrap.Offcanvas.getOrCreateInstance(el('adFinder')).hide();
-        var area = areas[pick.dataset.area];
-        if (area) { select(area); zoomTo(area.shape.getBounds()); } else { waiting = pick.dataset.area; }
+        open(pick.dataset.area);
     });
+    if (el('adMine')) { el('adMine').addEventListener('click', function () { open(this.dataset.area); }); }  // just voted
 
     el('adSearch').addEventListener('input', function () {
         var words = this.value.trim().toLowerCase();
@@ -269,7 +281,7 @@
         if (fitted) { zoomTo(fitted, { animate: false }); }
     }).observe(el('adMap'));
     zoomTo(NEPAL);
-    // /address/#municipalities/12 opens the map on that area (the link after voting).
+    // /address/#municipalities/12 opens the map on that area.
     if (/^#(provinces|districts|municipalities)\/\d+$/.test(location.hash)) { waiting = location.hash.slice(1); }
     refreshVotes();
     setInterval(refreshVotes, 15000);

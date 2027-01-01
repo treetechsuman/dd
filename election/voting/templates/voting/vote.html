@@ -31,6 +31,7 @@
                 </div>
             </div>
             <p class="small text-muted mt-2 mb-0">To change it, pick another party below.</p>
+            <a href="/address/" class="btn btn-outline-primary mt-3">See the results</a>
         </div>
         {% endif %}
 
@@ -59,7 +60,7 @@
                     {% endfor %}
                 </div>
                 {% for e in form.adult.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
-                <p id="underAge" class="mt-3 mb-0" role="status" hidden>You must be 18 or over to vote. You can still <a href="/address/">look at the map</a>.</p>
+                <p id="underAge" class="mt-3 mb-0" role="status" hidden>You must be 18 or over to vote. The results are only for people who have voted.</p>
             </fieldset>
 
             <div id="afterAge">

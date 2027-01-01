@@ -22,6 +22,8 @@
     overflow-y: auto; padding: 1.25rem; background: #fff; border: 1px solid var(--dd-line); border-radius: .75rem;
     box-shadow: 0 6px 24px rgba(20, 33, 61, .18);
 }
+.ad-thanks { margin-bottom: .75rem; padding: .5rem .75rem; background: #e8f5ec; border-radius: .5rem; }
+.ad-mine { min-height: 44px; padding: 0; color: var(--dd-blue); background: none; border: 0; text-decoration: underline; }
 .ad-board-close { position: absolute; top: .5rem; right: .5rem; padding: .9rem; }
 .ad-board-level { margin-bottom: .15rem; color: var(--dd-muted); font-size: .9rem; }
 .ad-board-name { margin-bottom: .35rem; padding-right: 2rem; font-size: 1.35rem; font-weight: 700; }

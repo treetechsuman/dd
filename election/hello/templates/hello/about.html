@@ -1,0 +1,56 @@
+{% extends "hello/site_base.html" %}
+
+{% block title %}About · Digital Democracy Nepal{% endblock %}
+
+{% block content %}
+<section class="container dd-section">
+    <h1 class="h2">About Digital Democracy</h1>
+    <p>Elections happen every five years, but opinions change every day. Digital Democracy is a neutral, live record of
+        what Nepali people want, at home or abroad, for each of Nepal's {{ local_unit_count }} local units.</p>
+    <p>It gives people a voice between elections and, in future, gives policymakers a clear signal of what people like
+        and dislike. The aim is not to blame anyone.</p>
+    <ul class="dd-list">
+        <li><b>Neutral:</b> every party is treated the same.</li>
+        <li><b>Private:</b> no name or phone number is asked for.</li>
+        <li><b>Honest:</b> this is not official voting. Results are a test, not a verified count.</li>
+    </ul>
+</section>
+
+<section class="dd-band">
+    <div class="container dd-section">
+        <h2>How voting works</h2>
+        <div class="row g-3">
+            <div class="col-md-3 col-6"><div class="dd-step"><b>1</b>Say that you are 18 or over.</div></div>
+            <div class="col-md-3 col-6"><div class="dd-step"><b>2</b>Choose your home area in Nepal. Living abroad? Choose where you're from in Nepal.</div></div>
+            <div class="col-md-3 col-6"><div class="dd-step"><b>3</b>Pick the party you would vote for.</div></div>
+            <div class="col-md-3 col-6"><div class="dd-step"><b>4</b>See the results. You can change your vote any time from the same phone.</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="container dd-section">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="dd-card">
+                <h3>Parties</h3>
+                <p class="mb-0">{% if national_only %}You can choose from the {{ party_count }} national parties: those that passed the
+                    3% threshold in the March 2026 election.{% else %}You can choose from {{ party_count }} parties.{% endif %}
+                    They are listed alphabetically; no party is ever placed first.{% if has_other %} If yours isn't there, choose Other.{% endif %}</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dd-card">
+                <h3>Results</h3>
+                <p class="mb-0">While voting is open, you see the results after you vote, so they can't sway your choice. Areas with
+                    only a few votes show the number of votes but not the parties.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dd-card">
+                <h3>Compare with the election</h3>
+                <p class="mb-0">After the local election, we will compare these results with the official ones, unit by unit.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

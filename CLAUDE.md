@@ -14,14 +14,14 @@ current state, open items and log. Work one task at a time and stop after each o
 | Path | What it is |
 |---|---|
 | `election/manage.py` | Run every Django command from `election/` |
-| `election/election/` | Settings and the root `urls.py`: `/` hello, `/address/` map, `/api/` REST, `/admin/` |
+| `election/election/` | Settings and the root `urls.py`: `/` home, `/about/`, `/address/` results map, `/api/` REST, `/admin/` |
 | `election/address/` | Models `Province`, `District`, `Municipality`, `Ward` (with coordinates/boundaries); full-screen map page (extends `hello/site_base.html`) and its script `mymap.js` |
 | `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries`, `apply_2020_boundaries` (2020 official border from `images/local_unit.zip`), `fix_split_districts` (run after the other two) |
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | Self-contained `Party` app (model, admin, read-only `/api/parties/`, tests). Links nothing; other apps link to it. Always alphabetical |
 | `election/elections/` | `Election` model (level, date, active / voting open / results public switches, parties). Depends only on `party`. Read-only `/api/elections/`. Open or close voting with `manage.py election_switches` |
-| `election/voting/` | Anonymous `Voter` (UUID, local unit, said 18 or over), `Vote` (one per voter per election), `VoteChange` history. Cast votes only through `voting.services.cast_vote()`. Admin is view-only. Vote page `/vote/` (form in `forms.py`); spam limit `limits.py`; live results `results.py` at `/api/results/` |
-| `election/hello/` | Landing page (`/`) and `site_base.html` (shared menu and footer; menu items in `context_processors.py`) |
+| `election/voting/` | Anonymous `Voter` (UUID, local unit, said 18 or over), `Vote` (one per voter per election), `VoteChange` history. Cast votes only through `voting.services.cast_vote()`. Admin is view-only. Vote page `/vote/` (form in `forms.py`); spam limit `limits.py`; live results `results.py` at `/api/results/`, shown only to people who have voted while voting is open (`visitor.py`) |
+| `election/hello/` | Home page (`/`: name, one line, menu), About page and `site_base.html` (shared menu and footer; menu items in `context_processors.py`) |
 | `election/information.txt` | Suman's own setup notes |
 | `Dockerfile`, `election/deploy/` | The Ponte Server image ([runbook](docs/runbooks/deploy-ponte-server.md)) |
 | `images/` | Raw Nepal boundary data (GADM, local_level KML/shapefiles), read by `import_boundaries` |

@@ -60,8 +60,8 @@ def count_results(election):
     }
 
 
-def live_results(election):
-    """What the public may see now. Empty of counts when the results_public switch is off."""
+def live_results(election, vote_first=False):
+    """What this visitor may see now. Empty of counts when the results_public switch is off, or they must vote first."""
     if election is None:
         return {'election': None, 'voting_open': False, 'results_public': False}
     results = {
@@ -69,7 +69,8 @@ def live_results(election):
         'voting_open': election.voting_open,
         'results_public': election.results_public,
         'min_votes': settings.RESULTS_MIN_VOTES,
+        'vote_first': vote_first,
     }
-    if election.results_public:
+    if election.results_public and not vote_first:
         results.update(cache.get_or_set(cache_key(election), lambda: count_results(election), CACHE_SECONDS))
     return results

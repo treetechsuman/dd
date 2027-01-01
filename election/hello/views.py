@@ -7,16 +7,20 @@ from elections.national import is_national_list, parties_on_offer
 
 
 def home(request):
+    """Only the name, one line and the menu (Suman, 2 January 2027). The rest is on the About page."""
+    return render(request, "hello/home.html")
+
+
+def about(request):
     election = Election.objects.active().filter(level=LOCAL).first()
     parties, other = parties_on_offer(election)
     context = {
-        "election": election,
         "local_unit_count": Municipality.objects.count(),
         "party_count": len(parties),
         "has_other": other is not None,
         "national_only": is_national_list(parties),
     }
-    return render(request, "hello/home.html", context)
+    return render(request, "hello/about.html", context)
 
 
 def healthz(request):
