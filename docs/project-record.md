@@ -18,7 +18,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" exists with all 135 parties (date blank, voting closed) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 7cd11f8), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 2499c24), voting closed, hidden from search engines. SQLite on a volume, not backed up yet. Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
@@ -33,13 +33,14 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
-- **1 January 2027:** Fixed the slow address map page (`/address/`), not published yet. The page made 833 database queries and
+- **1 January 2027:** Fixed the slow address map page (`/address/`) and published it with Suman's OK (commit 2499c24). The page made 833 database queries and
   loaded every boundary; it now makes 3 and builds in 0.16 seconds (was 2.9 on the same computer), with the same side list.
   The map asks for local units one district at a time: 79 requests instead of 838, all 837 shapes in about 3 seconds
   locally. On the live site only 442 shapes had drawn after 50 seconds. 55 tests pass.
 - **1 January 2027:** Suman reported the site not working on his phone. About a quarter of requests through Ponte Server's
   Cloudflare Tunnel hang, on every site tried; this app answers normally when reached directly. Reported to the Ponte
-  Server session.
+  Server session, which found one of the tunnel's four connections stuck (since 27 December 2026 or earlier). A restart needs
+  Suman's OK in that session.
 - **26 December 2026:** Fixed the slow full list of local units (`/api/municipalities/`): it leaves out the boundaries, so it is
   about 9 KB and takes 0.4 seconds on the development copy (was 7 to 10 seconds on the test server copy). One district's
   list and single units still include them, so the maps are unchanged. The API's own sign-in page now follows the admin
