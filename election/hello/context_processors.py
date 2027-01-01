@@ -3,7 +3,7 @@
 SITE_MENU = [
     {"name": "Home", "url": "/"},
     {"name": "Vote", "url": "/vote/"},
-    {"name": "Results map", "url": "/#map"},
+    {"name": "Results map", "url": "/address/"},
     {"name": "Parties", "url": "/#parties"},
     {"name": "About", "url": "/#about"},
 ]

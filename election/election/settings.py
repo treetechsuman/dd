@@ -141,7 +141,9 @@ if DB_ENGINE == 'sqlite':
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': os.environ.get('DB_PATH') or BASE_DIR / 'db.sqlite3',
-            'OPTIONS': {'timeout': 20},
+            # Take the write lock at the start, so votes sent at the same moment wait their turn
+            # (up to 20 seconds) instead of failing with "database is locked".
+            'OPTIONS': {'timeout': 20, 'transaction_mode': 'IMMEDIATE'},
         }
     }
 elif DB_ENGINE == 'mysql':

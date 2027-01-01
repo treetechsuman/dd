@@ -19,7 +19,7 @@ current state, open items and log. Work one task at a time and stop after each o
 | `election/address/management/commands/` | `seedaddress` (loads `address.json`, create-only), `fix_address_json`, `add_missing_local_units` (re-runnable), `import_boundaries`, `apply_2020_boundaries` (2020 official border from `images/local_unit.zip`), `fix_split_districts` (run after the other two) |
 | `election/myapi/` | Read-only DRF viewsets for provinces, districts (`?province=<id>`) and municipalities (`?district=<id>`); tests in `tests.py` |
 | `election/party/` | Self-contained `Party` app (model, admin, read-only `/api/parties/`, tests). Links nothing; other apps link to it. Always alphabetical |
-| `election/elections/` | `Election` model (level, date, active / voting open / results public switches, parties). Depends only on `party`. Read-only `/api/elections/` |
+| `election/elections/` | `Election` model (level, date, active / voting open / results public switches, parties). Depends only on `party`. Read-only `/api/elections/`. Open or close voting with `manage.py election_switches` |
 | `election/voting/` | Anonymous `Voter` (UUID, local unit, said 18 or over), `Vote` (one per voter per election), `VoteChange` history. Cast votes only through `voting.services.cast_vote()`. Admin is view-only. Vote page `/vote/` (form in `forms.py`); spam limit `limits.py`; live results `results.py` at `/api/results/` |
 | `election/hello/` | Landing page (`/`) and `site_base.html` (shared menu and footer; menu items in `context_processors.py`) |
 | `election/information.txt` | Suman's own setup notes |

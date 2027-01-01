@@ -269,6 +269,8 @@
         if (fitted) { zoomTo(fitted, { animate: false }); }
     }).observe(el('adMap'));
     zoomTo(NEPAL);
+    // /address/#municipalities/12 opens the map on that area (the link after voting).
+    if (/^#(provinces|districts|municipalities)\/\d+$/.test(location.hash)) { waiting = location.hash.slice(1); }
     refreshVotes();
     setInterval(refreshVotes, 15000);
     document.addEventListener('visibilitychange', refreshVotes);

@@ -1,3 +1,18 @@
+// One tap, one vote: a second tap on the button while the first is being sent does nothing.
+(function () {
+    var form = document.getElementById('voteForm');
+    if (!form) { return; }
+    var sending = false;
+    form.addEventListener('submit', function (event) {
+        if (sending) { event.preventDefault(); return; }
+        sending = true;
+        form.querySelector('button[type=submit]').textContent = 'Sending your vote…';
+    });
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) { location.reload(); }  // came Back: show the vote as it is now
+    });
+})();
+
 // Vote page, first vote: "Are you 18 or over?" comes first; the rest shows after a yes.
 // (Without this script everything shows, and the server still checks the answer.)
 (function () {

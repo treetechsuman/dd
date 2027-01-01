@@ -1,3 +1,6 @@
+from io import StringIO
+
+from django.core.management import call_command
 from django.db import IntegrityError
 from django.test import TestCase
 from rest_framework.test import APITestCase
@@ -60,3 +63,18 @@ class AddPartiesToElectionTests(TestCase):
         call_command('add_parties_to_election', stdout=StringIO())
         election = Election.objects.get(name='Local Level Election 2027')
         self.assertEqual(sorted(p.name for p in election.parties.all()), ['CPN (UML)', 'Nepali Congress'])
+
+
+class ElectionSwitchesTests(TestCase):
+    def run_command(self, *args):
+        out = StringIO()
+        call_command('election_switches', *args, stdout=out)
+        return out.getvalue()
+
+    def test_opens_and_closes_voting_and_hides_results(self):
+        self.assertIn('voting closed, results shown', self.run_command())
+        self.assertIn('voting open, results shown', self.run_command('--voting', 'open'))
+        self.assertTrue(Election.objects.get().voting_open)
+        self.assertIn('voting open, results hidden', self.run_command('--results', 'hidden'))
+        self.assertIn('voting closed, results shown', self.run_command('--voting', 'closed', '--results', 'shown'))
+        self.assertFalse(Election.objects.get().voting_open)

@@ -9,7 +9,7 @@ from elections.models import LOCAL, Election
 from voting.forms import PartyForm, VoteForm
 from voting.limits import CHANGE_VOTE, NEW_VOTE, allow_vote
 from voting.models import Vote, Voter
-from voting.results import live_results
+from voting.results import forget_results, live_results
 from voting.services import cast_vote
 
 # The browser keeps the anonymous voter id in a signed cookie, so the same phone can come
@@ -80,6 +80,7 @@ def vote(request):
         except ValidationError as error:
             form.add_error(None, error)
         else:
+            forget_results(election)
             if is_new_voter:
                 outcome = 'saved'
             else:
@@ -88,6 +89,7 @@ def vote(request):
                 'party': vote_obj.party.name,
                 'symbol': vote_obj.party.symbol_name,
                 'place': f'{vote_obj.municipality.name}, {vote_obj.municipality.district.name}',
+                'area': f'municipalities/{vote_obj.municipality_id}',
                 'election': election.name,
                 'outcome': outcome,
             }

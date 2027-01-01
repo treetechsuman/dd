@@ -28,7 +28,7 @@ Leave `DJANGO_DEBUG` unset (off). Bind the port to `127.0.0.1` only. Cloudflare 
 
 ## Checks after publishing
 
-`/healthz`, `/` (753 local units, 135 parties), `/vote/` (voting closed notice, party symbols show),
+`/healthz`, `/` (753 local units, 135 parties), `/vote/` (asks "Are you 18 or over?"; party symbols show), `/api/results/`,
 `/api/provinces/` (7), and `/admin/` and `/api/api-auth/login/`
 must be 404. `/api/municipalities/` (753, no boundaries) should answer in about a second.
 
@@ -38,10 +38,21 @@ The starter database is only used on the first start. Changed party or boundary 
 in the container after a backup. For the gap fix of 1 January 2027: back up
 `/data/db.sqlite3`, then run `python manage.py fix_split_districts` (safe to rerun; needs no `images/`). The boundary source files aren't in the final image; copy them in if needed.
 
-## Before opening voting
+## Opening and closing voting
 
-Task 14 (spam limit), a tested off-site backup of the volume, and the open questions in
-[project-record.md](../project-record.md).
+Needs Suman's yes. Run in the container; it takes effect at once, and closing keeps every vote:
+
+```
+python manage.py election_switches                     says how things stand
+python manage.py election_switches --voting open       or closed
+python manage.py election_switches --results hidden    or shown
+```
+
+The spam limit counts by visitor address, which it takes from Cloudflare's `CF-Connecting-IP` header. So the port must
+stay on `127.0.0.1`, reached only through Cloudflare, and gunicorn must stay at one worker (`deploy/start.sh`).
+
+An off-site backup of the volume is still to come; Suman accepted that for the test (1 January 2027). The other open
+questions are in [project-record.md](../project-record.md).
 
 ## Limits
 

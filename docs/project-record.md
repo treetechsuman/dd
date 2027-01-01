@@ -35,7 +35,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
   hour from one internet address, kept only as a scrambled code in memory. (2) The vote page first asks "Are you 18 or over?",
   then the home area; the date of birth is gone from the page and the database. (3) Live results, task 15: `/api/results/` and
   the map's board show how many people voted and the result by party for Nepal and every province, district and local unit,
-  refreshed every 15 seconds. The result by party shows from 5 votes (`RESULTS_MIN_VOTES`). 65 tests pass. Not published yet.
+  refreshed every 15 seconds. The result by party shows from 5 votes (`RESULTS_MIN_VOTES`). Then, so the whole journey works:
+  a vote shows in the results at once, the thank-you page opens the map on the voter's own area, a double tap sends one
+  vote, votes sent at the same moment wait their turn, and `election_switches` opens or closes voting on the server.
 - **1 January 2027:** Suman decided: one browser counts as one voter for now. A family sharing a phone's browser gets one vote
   between them; no phone number or name is asked for. This is how the vote page already works, so nothing changed.
 - **1 January 2027:** Filled the gap near Rapti (Suman asked). `fix_split_districts` now adds each redrawn district's park or

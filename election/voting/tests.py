@@ -138,6 +138,19 @@ class VotePageTests(TestCase):
         done = self.client.get('/vote/done/')
         self.assertContains(done, 'Nepali Congress')
         self.assertContains(done, 'Mechinagar, Jhapa')
+        self.assertContains(done, f'/address/#municipalities/{self.unit.pk}')  # straight to their own result
+
+    def test_a_vote_shows_in_the_results_at_once(self):
+        self.open_voting()
+        self.assertNotIn('nepal', self.client.get('/api/results/').json()['areas'])
+        self.post()
+        area = f'municipalities/{self.unit.pk}'
+        self.assertEqual(self.client.get('/api/results/').json()['areas'][area]['votes'], 1)
+        with override_settings(RESULTS_MIN_VOTES=1):
+            for party in (self.uml, self.congress):
+                self.client.post('/vote/', {'party': party.pk})
+                self.assertEqual(self.client.get('/api/results/').json()['areas'][area],
+                                 {'votes': 1, 'parties': [[party.pk, 1]]})
 
     def test_under_18_is_refused_and_no_voter_is_kept(self):
         self.open_voting()

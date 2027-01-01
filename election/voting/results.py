@@ -18,7 +18,16 @@ from django.templatetags.static import static
 from voting.models import Vote
 
 WHOLE_COUNTRY = 'nepal'
-CACHE_SECONDS = 10  # so many people watching the map don't each make the server count again
+CACHE_SECONDS = 10  # (and until the next vote) so many people watching the map don't each make the server count again
+
+
+def cache_key(election):
+    return f'results:{election.pk}'
+
+
+def forget_results(election):
+    """Call after a vote is saved, so the next look at the results includes it."""
+    cache.delete(cache_key(election))
 
 
 def count_results(election):
@@ -61,5 +70,5 @@ def live_results(election):
         'min_votes': settings.RESULTS_MIN_VOTES,
     }
     if election.results_public:
-        results.update(cache.get_or_set(f'results:{election.pk}', lambda: count_results(election), CACHE_SECONDS))
+        results.update(cache.get_or_set(cache_key(election), lambda: count_results(election), CACHE_SECONDS))
     return results
