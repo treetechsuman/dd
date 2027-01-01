@@ -3,16 +3,17 @@ from django.shortcuts import render
 
 from address.models import Municipality
 from elections.models import LOCAL, Election
-from elections.national import is_national_list
+from elections.national import is_national_list, parties_on_offer
 
 
 def home(request):
     election = Election.objects.active().filter(level=LOCAL).first()
-    parties = list(election.parties.active()) if election else []
+    parties, other = parties_on_offer(election)
     context = {
         "election": election,
         "local_unit_count": Municipality.objects.count(),
         "party_count": len(parties),
+        "has_other": other is not None,
         "national_only": is_national_list(parties),
     }
     return render(request, "hello/home.html", context)

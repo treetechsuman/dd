@@ -6,7 +6,7 @@ from django.views.decorators.http import require_safe
 
 from address.models import District, Municipality, Province
 from elections.models import LOCAL, Election
-from elections.national import is_national_list
+from elections.national import is_national_list, parties_on_offer
 from voting.forms import PartyForm, VoteForm
 from voting.limits import CHANGE_VOTE, NEW_VOTE, allow_vote
 from voting.models import Vote, Voter
@@ -99,13 +99,15 @@ def vote(request):
                 remember_voter(request, response, voter)
             return response
 
-    parties = list(form.fields['party'].queryset)
+    parties, other = parties_on_offer(election)
     return render(request, 'voting/vote.html', {
         'election': election,
         'form': form,
         'voter': voter,
         'current_vote': current_vote,
         'parties': parties,
+        'other': other,
+        'choices': [*parties, other] if other else parties,
         'national_only': is_national_list(parties),
         'show_search': len(parties) > 10,
         'places': places() if voter is None else None,

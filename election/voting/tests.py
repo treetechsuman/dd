@@ -401,10 +401,12 @@ class NationalPartiesTests(TestCase):
         self.run_command()
         self.run_command()  # safe to rerun
         page = self.client.get('/vote/')
-        self.assertEqual([p.name for p in page.context['parties']], sorted(NATIONAL_PARTIES.values()))
+        self.assertEqual([p.name for p in page.context['choices']], [*sorted(NATIONAL_PARTIES.values()), 'Other'])
+        self.assertContains(page, 'Any party not listed here', count=1)
         self.assertContains(page, 'The 6 national parties')
         self.assertNotContains(page, 'id="partySearch"')
         self.assertContains(self.client.get('/'), 'the 6 national parties')
+        self.assertContains(self.client.get('/'), 'choose Other')
         self.assertTrue(Party.objects.filter(pk=self.small.pk).exists())
 
     def test_a_vote_for_another_party_is_refused(self):
@@ -417,6 +419,22 @@ class NationalPartiesTests(TestCase):
         self.assertEqual(Vote.objects.count(), 0)
         self.assertEqual(self.client.post('/vote/', {**answers, 'party': self.national[0].pk}).status_code, 302)
         self.assertEqual(Vote.objects.count(), 1)
+
+    @override_settings(RESULTS_MIN_VOTES=1)
+    def test_other_can_be_voted_for_and_is_counted_last_when_equal(self):
+        self.run_command()
+        self.election.voting_open = True
+        self.election.save()
+        cache.clear()
+        other = Party.objects.get(name='Other')
+        response = self.client.post('/vote/', {'adult': 'yes', 'municipality': self.unit.pk, 'party': other.pk})
+        self.assertEqual(response.status_code, 302)
+        cast_vote(Voter.objects.create(municipality=self.unit, is_adult=True), self.election, self.national[0])
+        cache.clear()
+        results = self.client.get('/api/results/').json()
+        self.assertEqual(results['areas']['nepal']['parties'], [[self.national[0].pk, 1], [other.pk, 1]])
+        self.assertEqual(results['parties'][str(other.pk)], {'name': 'अन्य (Other)', 'symbol': ''})
+        self.assertContains(self.client.get('/vote/'), 'Your current vote')
 
     def test_changes_nothing_when_another_party_already_has_a_vote(self):
         voter = Voter.objects.create(municipality=self.unit, is_adult=True)

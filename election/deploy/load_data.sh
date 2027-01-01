@@ -14,9 +14,9 @@ from address.models import District, Municipality, Province
 from elections.models import Election
 from party.models import Party
 from voting.models import Vote
-found = (Province.objects.count(), District.objects.count(), Municipality.objects.count(), Party.objects.count(), Vote.objects.count())
+found = (Province.objects.count(), District.objects.count(), Municipality.objects.count(), Party.objects.exclude(ecn_registration_number=None).count(), Vote.objects.count())
 assert found == (7, 77, 753, 135, 0), found
-assert Election.objects.get().parties.count() == 6, 'voters must be offered the six national parties'
+assert Election.objects.get().parties.count() == 7, 'voters must be offered the six national parties and Other'
 assert not Election.objects.filter(voting_open=True).exists(), 'voting must start closed'
 print('Data checked:', found)
 "

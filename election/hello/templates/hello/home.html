@@ -89,7 +89,7 @@
                 <h3>Parties</h3>
                 <p>{% if national_only %}You can choose from the {{ party_count }} national parties: those that passed the
                     3% threshold in the March 2026 election.{% else %}You can choose from {{ party_count }} parties.{% endif %}
-                    They are listed alphabetically; no party is ever placed first.</p>
+                    They are listed alphabetically; no party is ever placed first.{% if has_other %} If yours isn't there, choose Other.{% endif %}</p>
                 <a href="/vote/" class="dd-link">See the parties →</a>
             </div>
         </div>

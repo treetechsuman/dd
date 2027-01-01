@@ -98,6 +98,7 @@
                 <p class="small text-muted">
                     {% if national_only %}The {{ parties|length }} national parties: those that passed the 3% threshold in the March 2026 election. In alphabetical order.
                     {% else %}All {{ parties|length }} parties in alphabetical order.{% endif %}
+                    {% if other %}If yours isn't here, choose Other.{% endif %}
                     {% if show_search %}Search by name or symbol.{% endif %}
                 </p>
                 {% if show_search %}
@@ -106,7 +107,7 @@
                 {% endif %}
                 {% for e in form.party.errors %}<div class="invalid-feedback d-block mb-2">{{ e }}</div>{% endfor %}
                 <div class="dd-party-list{% if not show_search %} dd-party-list-short{% endif %}" id="partyList" role="radiogroup" aria-label="Parties">
-                    {% for party in parties %}
+                    {% for party in choices %}
                     <label class="dd-party" data-search="{{ party.name|lower }} {{ party.name_ne|lower }} {{ party.symbol_name|lower }} {{ party.abbreviation|lower }}">
                         <input type="radio" name="party" value="{{ party.pk }}"
                                {% if form.party.value|stringformat:"s" == party.pk|stringformat:"s" %}checked{% endif %}>
@@ -117,7 +118,8 @@
                         {% endif %}
                         <span class="dd-party-text">
                             <span class="dd-party-name">{{ party.name_ne|default:party.name }}</span>
-                            {% if party.symbol_name %}<span class="dd-party-symbol">Symbol: {{ party.symbol_name }}</span>{% endif %}
+                            {% if party == other %}<span class="dd-party-symbol">Any party not listed here</span>
+                            {% elif party.symbol_name %}<span class="dd-party-symbol">Symbol: {{ party.symbol_name }}</span>{% endif %}
                         </span>
                     </label>
                     {% endfor %}

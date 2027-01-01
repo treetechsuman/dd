@@ -7,7 +7,7 @@ exact commit and runs it; this project only prepares the image. Publish with `/p
 
 - `Dockerfile` at the repository root. The build loads all the public data into a starter database
   (`election/deploy/load_data.sh`) and stops if the counts are wrong (7 provinces, 77 districts, 753 local units,
-  135 parties of which voters are offered the six national ones, no votes, voting closed).
+  135 parties of which voters are offered the six national ones and "Other", no votes, voting closed).
 - `election/deploy/start.sh`: on the first start, copies the starter database into the volume; every start runs
   `migrate`, then gunicorn on port **8000**.
 - The SQLite database is at `/data/db.sqlite3` on a **named volume mounted at `/data`**. It will hold the votes:
@@ -28,7 +28,7 @@ Leave `DJANGO_DEBUG` unset (off). Bind the port to `127.0.0.1` only. Cloudflare 
 
 ## Checks after publishing
 
-`/healthz`, `/` (753 local units, 6 national parties), `/vote/` (asks "Are you 18 or over?"; six parties with symbols), `/api/results/`,
+`/healthz`, `/` (753 local units, 6 national parties), `/vote/` (asks "Are you 18 or over?"; six parties with symbols, then Other), `/api/results/`,
 `/api/provinces/` (7), and `/admin/` and `/api/api-auth/login/`
 must be 404. `/api/municipalities/` (753, no boundaries) should answer in about a second.
 
@@ -40,7 +40,7 @@ in the container after a backup. For the gap fix of 1 January 2027: back up
 
 ## Which parties voters can choose
 
-`python manage.py use_national_parties` offers only the six national parties (`elections/national.py`). It takes effect at once,
+`python manage.py use_national_parties` offers only the six national parties and "Other" (`elections/national.py`). It takes effect at once,
 is safe to rerun, and changes nothing if someone has already voted for another party. To bring all 135 back:
 `python manage.py add_parties_to_election`.
 

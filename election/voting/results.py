@@ -15,6 +15,7 @@ from django.core.cache import cache
 from django.db.models import Count
 from django.templatetags.static import static
 
+from elections.national import name_order
 from voting.models import Vote
 
 WHOLE_COUNTRY = 'nepal'
@@ -47,8 +48,8 @@ def count_results(election):
         total = sum(parties.values())
         areas[key] = {'votes': total}
         if total >= settings.RESULTS_MIN_VOTES:
-            # Most votes first; equal votes alphabetically, as everywhere else.
-            areas[key]['parties'] = sorted(parties.items(), key=lambda item: (-item[1], parties_by_id[item[0]].name))
+            # Most votes first; equal votes alphabetically ("Other" last), as everywhere else.
+            areas[key]['parties'] = sorted(parties.items(), key=lambda item: (-item[1], name_order(parties_by_id[item[0]])))
             shown.update(parties)
     return {
         'parties': {
