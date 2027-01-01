@@ -18,10 +18,11 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Elections app | `Election` model, admin, read-only `/api/elections/`, 6 tests. "Local Level Election 2027" offers the six national parties and "Other" (`use_national_parties`; live since 2 January 2027) (date blank; voting open on the live site) |
 | Settings | From environment / `election/.env` (see `.env.example`). Debug off unless set; SQLite by default, MySQL option. HTTPS settings still to do at deploy |
 | `election/requirements.txt` | Matches `env_new`: Django 5.2.17, DRF 3.18.1, Faker, PyMySQL, shapely |
-| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit ecf8010), **voting open since 2 January 2027**, hidden from search engines. SQLite on a volume, copied daily at 3:16 AM to the same PC (kept 14 days; nobody is alerted if it fails). Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
+| Deploy | Publishes to: Ponte Server (Suman, 26 December 2026), at https://digitaldemocracy.pontewise.com.au. **Live since 26 December 2026** (now commit 3c7777b), **voting open since 2 January 2027**, hidden from search engines. SQLite on a volume, copied daily at 3:16 AM to the same PC (kept 14 days; nobody is alerted if it fails). Steps: [runbooks/deploy-ponte-server.md](runbooks/deploy-ponte-server.md) |
 
 ## Open items
 
+- Spelling in the place data: 17 city names say "Metropolitian" (should be "Metropolitan"): 6 metropolitan and 11 sub-metropolitan.
 - Real votes exist (1 on 2 January 2027): every publish request must say "voting is open", and a change that alters the database needs a way
   back that keeps the votes (Ponte Server won't restore an older database over them).
 - Off-site backup of the server's volume: not set up. Suman, 1 January 2027: fine on the home server while this is a test.
@@ -31,6 +32,9 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Log
 
+- **2 January 2027:** Published commit 3c7777b to Ponte Server at 2:57 AM with Suman's OK: the Vote button and one question per
+  screen. Backed up first; voting stayed open; 1 vote before and after. All five steps checked on the live site at phone
+  size, up to Submit (not pressed).
 - **2 January 2027:** Suman asked for one button in the middle of the home page and really easy voting. Home now has a big Vote
   button; a first vote is one question per screen (18 or over, province, district, local unit, party), each answer a big button
   that opens the next, with Back. 73 tests pass; checked at phone size on a copy of the database. No database change. Not published yet.
