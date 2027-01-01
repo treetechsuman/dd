@@ -10,7 +10,7 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 | Boundaries | All provinces, districts and 753 of 753 local units. Byas (Darchula) follows the official map of 20 May 2020, with the Kalapani-Lipulekh-Limpiyadhura area |
 | Wards | Placeholder data only: exactly 3 per municipality (2,250; Nepal has about 6,743), no boundaries. Not used in Version 1 |
 | Landing page `/` | Mobile-first: menu, live numbers, map in the official map's style (province colours, dashed district lines, legend), voting steps, links to `/vote/` |
-| Vote page `/vote/` | Home area in Nepal, date of birth (AD), party with symbol and search; the same phone can change its vote (task 13). Voting is closed |
+| Vote page `/vote/` | "Are you 18 or over?", then home area in Nepal, then party with symbol and search; the same phone can change its vote (task 13). Voting is closed |
 | Map page `/address/` | Full-screen map with a floating information board (layout A). Built 1 January 2027, not published yet; the live site has the older page |
 | REST API `/api/` | Provinces, districts, municipalities. Read-only; filters `?province=` and `?district=`; 5 tests |
 | Party app | Self-contained model, admin, read-only `/api/parties/`. 135 registered parties loaded from the Election Commission list (to 30 Baisakh 2083), 134 with symbol pictures |
@@ -22,15 +22,18 @@ What the product is and the Version 1 plan: [spec.md](spec.md).
 
 ## Open items
 
-- Later, after publishing (Suman, 26 December 2026): task 14 (spam limit on vote submissions) and task 15 (results API), in
-  [spec.md](spec.md) section 5. Voting stays closed until task 14 and a
-  tested off-site backup of the server's volume are done.
-- Suman to decide: accept date of birth in Bikram Sambat (BS) as well as AD? Many people know their BS date.
+- Publish the spam limit, the age question and the live results (built 1 January 2027), then open voting when Suman says so.
+- Off-site backup of the server's volume: not set up. Suman, 1 January 2027: fine on the home server while this is a test.
 - Later: simplify boundary outlines for the landing map (districts are 1.85 MB, provinces 0.9 MB).
-- Waiting on Suman: local election date, minimum votes before a unit's result shows, Election Commission rules on publishing poll results, legal advice before wide launch.
+- Waiting on Suman: local election date, whether 5 is the right minimum before an area's result by party shows, Election Commission rules on publishing poll results, legal advice before wide launch.
 
 ## Log
 
+- **1 January 2027:** Before voting opens (Suman asked for all three): (1) spam limit, task 14: 20 first votes and 60 changes an
+  hour from one internet address, kept only as a scrambled code in memory. (2) The vote page first asks "Are you 18 or over?",
+  then the home area; the date of birth is gone from the page and the database. (3) Live results, task 15: `/api/results/` and
+  the map's board show how many people voted and the result by party for Nepal and every province, district and local unit,
+  refreshed every 15 seconds. The result by party shows from 5 votes (`RESULTS_MIN_VOTES`). 65 tests pass. Not published yet.
 - **1 January 2027:** Suman decided: one browser counts as one voter for now. A family sharing a phone's browser gets one vote
   between them; no phone number or name is asked for. This is how the vote page already works, so nothing changed.
 - **1 January 2027:** Filled the gap near Rapti (Suman asked). `fix_split_districts` now adds each redrawn district's park or

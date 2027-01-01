@@ -27,10 +27,18 @@
 .ad-board-name { margin-bottom: .35rem; padding-right: 2rem; font-size: 1.35rem; font-weight: 700; }
 .ad-crumbs { display: flex; flex-wrap: wrap; gap: .25rem .5rem; }
 .ad-crumbs button { padding: .25rem 0; color: var(--dd-blue); background: none; border: 0; text-decoration: underline; }
-.ad-board-body {
-    margin-top: .75rem; min-height: 11rem; padding: 1rem; color: var(--dd-muted);
-    border: 1px dashed #b9c2cd; border-radius: .5rem;
-}
+.ad-votes { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--dd-line); }
+.ad-votes-total { margin-bottom: .5rem; }
+.ad-votes-total b { font-size: 1.6rem; }
+.ad-votes-note { margin: .5rem 0 0; color: var(--dd-muted); font-size: .85rem; }
+.ad-results { list-style: none; margin: 0; padding: 0; }
+.ad-results li { display: grid; grid-template-columns: 32px 1fr auto; gap: 0 .6rem; align-items: center; padding: .4rem 0; }
+.ad-results img { width: 32px; height: 32px; object-fit: contain; }
+.ad-results .ad-count { white-space: nowrap; font-weight: 600; }
+/* One colour for every party: the length shows the votes, nothing favours a party. */
+.ad-bar { grid-column: 2 / 4; height: 6px; margin-top: .2rem; background: var(--dd-band); border-radius: 3px; overflow: hidden; }
+.ad-bar i { display: block; height: 100%; background: var(--dd-blue); }
+.ad-more { min-height: 44px; padding: 0; color: var(--dd-blue); background: none; border: 0; text-decoration: underline; }
 
 /* Phones: the board sits along the bottom, and the map keeps the rest */
 @media (max-width: 767.98px) {
@@ -38,7 +46,6 @@
         top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 45%; padding: 1rem;
         border-width: 1px 0 0; border-radius: 1rem 1rem 0 0;
     }
-    .ad-board-body { min-height: 5rem; }
     .ad-page .leaflet-bottom { bottom: 5.5rem; }
 }
 

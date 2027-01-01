@@ -48,9 +48,24 @@
                 <p class="small text-muted mt-2 mb-0">Saved on this phone with your first vote.</p>
             </div>
             {% else %}
-            <!-- 1. Home area in Nepal -->
+            <!-- 1. Age: asked first. vote.js shows the rest after a yes. -->
+            <fieldset class="dd-vote-step" id="ageStep">
+                <legend><b>1</b> Are you 18 or over?</legend>
+                <div class="d-flex gap-2">
+                    {% for value, label in form.fields.adult.choices %}
+                    <input type="radio" class="btn-check" name="adult" id="adult_{{ value }}" value="{{ value }}" required
+                           {% if form.adult.value == value %}checked{% endif %}>
+                    <label class="btn btn-outline-primary btn-lg flex-fill" for="adult_{{ value }}">{{ label }}</label>
+                    {% endfor %}
+                </div>
+                {% for e in form.adult.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                <p id="underAge" class="mt-3 mb-0" role="status" hidden>You must be 18 or over to vote. You can still <a href="/address/">look at the map</a>.</p>
+            </fieldset>
+
+            <div id="afterAge">
+            <!-- 2. Home area in Nepal -->
             <fieldset class="dd-vote-step">
-                <legend><b>1</b> Your home area in Nepal</legend>
+                <legend><b>2</b> Your home area in Nepal</legend>
                 <p class="small text-muted">Living abroad? Choose where you're from in Nepal, not where you live now.</p>
                 <div class="mb-3">
                     <label for="province" class="form-label">Province</label>
@@ -73,17 +88,6 @@
                     </select>
                     {% for e in form.municipality.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
                 </div>
-            </fieldset>
-
-            <!-- 2. Date of birth -->
-            <fieldset class="dd-vote-step">
-                <legend><b>2</b> Your date of birth</legend>
-                <label for="id_date_of_birth" class="form-label">Date of birth (AD)</label>
-                <input type="date" id="id_date_of_birth" name="date_of_birth" required
-                       class="form-control form-control-lg{% if form.date_of_birth.errors %} is-invalid{% endif %}"
-                       value="{{ form.date_of_birth.value|default_if_none:'' }}">
-                {% for e in form.date_of_birth.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
-                <p class="small text-muted mt-2 mb-0">You must be 18 or over. We only use this to check your age.</p>
             </fieldset>
 
             {% endif %}
@@ -118,6 +122,7 @@
             <button type="submit" class="btn btn-primary btn-lg w-100" {% if not election.voting_open %}disabled{% endif %}>
                 {% if not election.voting_open %}Voting not open yet{% elif current_vote %}Change my vote{% else %}Submit my vote{% endif %}
             </button>
+            {% if not voter %}</div>{% endif %}
         </form>
     {% endif %}
 </section>
@@ -125,5 +130,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'voting/vote.js' %}?v=2"></script>
+<script src="{% static 'voting/vote.js' %}?v=3"></script>
 {% endblock %}

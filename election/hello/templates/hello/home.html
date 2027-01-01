@@ -39,8 +39,8 @@
 <!-- Map with an information panel -->
 <section id="map" class="container dd-section">
     <h2>Results map</h2>
-    <p class="text-muted">Tap or hover over a province to see its information. Live results by local unit will
-        appear here once voting opens.</p>
+    <p class="text-muted">Tap or hover over a province to see its information. The full map shows the live votes for
+        every province, district and local unit.</p>
     <div class="row g-3">
         <div class="col-lg-8">
             <div id="ddMap" class="dd-map" role="region" aria-label="Map of Nepal"></div>
@@ -59,13 +59,9 @@
             <div class="dd-panel" aria-live="polite">
                 <h3 id="ddPlaceName">Nepal</h3>
                 <p id="ddPlaceHint" class="text-muted mb-3">Select a province on the map.</p>
-                <dl class="dd-facts">
-                    <dt>Votes so far</dt><dd>Voting not open yet</dd>
-                    <dt>Leading party</dt><dd>—</dd>
-                    <dt>Votes needed to show a result</dt><dd>To be decided</dd>
-                </dl>
-                <p class="small text-muted mb-0">Places with too few votes stay grey, so a handful of votes can't
-                    speak for a whole area.</p>
+                <a href="/address/" class="btn btn-primary">See live votes on the full map</a>
+                <p class="small text-muted mt-3 mb-0">Places with only a few votes show the number of votes but not
+                    the parties, so a handful of votes can't speak for a whole area.</p>
             </div>
         </div>
     </div>
@@ -76,8 +72,8 @@
     <div class="container dd-section">
         <h2>How voting works</h2>
         <div class="row g-3">
-            <div class="col-md-3 col-6"><div class="dd-step"><b>1</b>Choose your home area in Nepal: province, district, local unit. Living abroad? Choose where you're from in Nepal.</div></div>
-            <div class="col-md-3 col-6"><div class="dd-step"><b>2</b>Enter your date of birth. You must be 18 or over.</div></div>
+            <div class="col-md-3 col-6"><div class="dd-step"><b>1</b>Say that you are 18 or over.</div></div>
+            <div class="col-md-3 col-6"><div class="dd-step"><b>2</b>Choose your home area in Nepal: province, district, local unit. Living abroad? Choose where you're from in Nepal.</div></div>
             <div class="col-md-3 col-6"><div class="dd-step"><b>3</b>Pick the party you would vote for.</div></div>
             <div class="col-md-3 col-6"><div class="dd-step"><b>4</b>Change your vote any time from the same phone.</div></div>
         </div>
@@ -99,8 +95,8 @@
         <div class="col-md-4">
             <div class="dd-card">
                 <h3>Live results</h3>
-                <p>Vote counts and the leading party for each local unit, updated as people vote.</p>
-                <span class="dd-badge">Coming soon</span>
+                <p>How many people voted and for which party, in every area, updated as people vote.</p>
+                <a href="/address/" class="dd-link">See the live map →</a>
             </div>
         </div>
         <div class="col-md-4">

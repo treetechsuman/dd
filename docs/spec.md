@@ -36,7 +36,7 @@ A simple party poll for the **next local level election** (all 753 local units).
 ### User flow
 
 1. User selects their home area in Nepal: Province → District → Local unit (municipality or rural municipality). People living abroad choose where they are from in Nepal, not where they live now; the page must say so (Suman, 2 November 2026). No ward in Version 1 (Suman, 1 November 2026).
-2. User enters their date of birth. Under 18 cannot vote.
+2. User answers "Are you 18 or over?", asked before anything else. "No" cannot vote. (Suman, 1 January 2027; this replaced the date of birth.)
 3. App shows the parties for the local election.
 4. User picks the party they would vote for.
 5. Results appear live on the existing map, by local unit.
@@ -46,7 +46,7 @@ A simple party poll for the **next local level election** (all 753 local units).
 
 - Local level only
 - Party choice only (no candidates)
-- Address (down to local unit) + date of birth only at sign-up (no name, no phone, no login)
+- Address (down to local unit) + a yes to "18 or over" only at sign-up (no name, no phone, no login)
 - Live public results map
 - Changeable vote
 
@@ -68,7 +68,7 @@ A starting point. Adjust to fit the existing code.
 
 - **Election**: name, level (`local` for now), election date, `is_active`, `voting_open`, `results_public` (switch to hide results if Election Commission rules require it during the election period).
 - **Party** (`party` app, built 1 November 2026): name, Nepali name, abbreviation, ECN registration number, symbol name, map colour, website, description, status. The app is self-contained (Suman: "make Party as modular as possible"): Party links to nothing, and other apps link to it. Which parties stand in an election, or in which local unit, belongs to the elections app, not to Party. If per-unit data isn't available, show the same national list everywhere for Version 1.
-- **Voter** (anonymous): random UUID, municipality (FK), date of birth, created/updated timestamps. No name, no phone.
+- **Voter** (anonymous): random UUID, municipality (FK), said 18 or over, created/updated timestamps. No name, no phone.
 - **Vote**: voter (one active vote per voter per election), election, party, municipality (copied from the voter for fast counting), created/updated timestamps. Keep a simple history of changes (old party, new party, time) so trends can be shown later.
 - **OfficialResult** (Phase 4): election, municipality, winning party for mayor/chair, plus any vote counts available. Used for the comparison.
 
@@ -100,7 +100,7 @@ Each task should be small enough to finish, test and commit on its own.
 11. Add Voter and Vote models (plus vote history). Done 2 November 2026: `voting` app; `cast_vote()` applies the rules (voting open, 18 or over, party standing and active) and records every first vote and change.
 12. Build the vote page (mobile-first): Province → District → Local unit dropdowns using the existing API, date of birth field with 18+ check, party picker. Done 2 November 2026 at `/vote/`: the place names (about 40 KB) are sent with the page instead of calling the API, which also returns boundary shapes and would be far heavier on a phone; the party list has a search box; date of birth is in AD for now.
 13. Save the voter UUID in a cookie so the same browser sees and can change its current vote. Done 2 November 2026: signed, http-only cookie `dd_voter` (about five years); a returning voter sees their current vote and only changes the party, never their home area or age.
-14. Add the IP rate limit on vote submission.
+14. Add the IP rate limit on vote submission. Done 1 January 2027 (`voting/limits.py`): 20 first votes and 60 changes an hour from one address; the address is never saved.
 
 ### Phase 4: Results and comparison
 15. Results API: per local unit, vote counts per party and the leading party.

@@ -41,8 +41,7 @@
         fitted = bounds;
         map.fitBounds(bounds, Object.assign(onPhone()
             ? { paddingTopLeft: [10, 70], paddingBottomRight: [10, el('adBoard').offsetHeight + 10] }
-            // The whole country leaves the top right corner free, which is where the board is.
-            : { paddingTopLeft: [10, 70], paddingBottomRight: [bounds === NEPAL ? 20 : el('adBoard').offsetWidth + 30, 20] }, options));
+            : { paddingTopLeft: [10, 70], paddingBottomRight: [el('adBoard').offsetWidth + 30, 20] }, options));
     }
     ['pointerdown', 'wheel', 'keydown'].forEach(function (type) {
         el('adMap').addEventListener(type, function () { fitted = null; }, { capture: true, passive: true });
@@ -52,6 +51,8 @@
     function show(area) {
         if (area === shown) { return; }
         shown = area;
+        allParties = false;
+        showVotes();
         if (highlight) { highlight.remove(); highlight = null; }
         el('adBoardEmpty').hidden = !!area;
         el('adBoardArea').hidden = !area;
@@ -74,6 +75,67 @@
     }
 
     function select(area) { selected = area; show(area); }
+
+    // ---- Live votes for the area on the board (or the whole country) ----
+    var SHORT_LIST = 5;
+    var results = null;        // the last answer from /api/results/
+    var allParties = false;    // "Show all parties" pressed for this area
+
+    function add(parent, tag, text, className) {
+        var node = document.createElement(tag);
+        if (text) { node.textContent = text; }
+        if (className) { node.className = className; }
+        parent.appendChild(node);
+        return node;
+    }
+
+    function showVotes() {
+        if (!results) { return; }
+        var box = document.createDocumentFragment();
+        var area = (results.areas || {})[shown ? shown.key : 'nepal'];
+        if (!results.results_public) {
+            add(box, 'p', 'Results are not being shown at the moment.', 'mb-0');
+        } else if (!area) {
+            add(box, 'p', results.voting_open ? 'No votes here yet.' : 'No votes yet. Voting is not open.', 'mb-0');
+        } else {
+            var total = add(box, 'p', '', 'ad-votes-total');
+            add(total, 'b', area.votes.toLocaleString('en-AU'));
+            total.append(area.votes === 1 ? ' person has voted' : ' people have voted');
+            if (area.parties) {
+                var list = add(box, 'ul', '', 'ad-results');
+                area.parties.slice(0, allParties ? undefined : SHORT_LIST).forEach(function (row) {
+                    var party = results.parties[row[0]], percent = 100 * row[1] / area.votes;
+                    var item = add(list, 'li');
+                    var picture = add(item, party.symbol ? 'img' : 'span');
+                    if (party.symbol) { picture.src = party.symbol; picture.alt = ''; }
+                    add(item, 'span', party.name);
+                    add(item, 'span', row[1].toLocaleString('en-AU') + ' (' + Math.round(percent) + '%)', 'ad-count');
+                    add(add(item, 'span', '', 'ad-bar'), 'i').style.width = percent + '%';
+                });
+                if (area.parties.length > SHORT_LIST && !allParties) {
+                    var more = add(box, 'button', 'Show all ' + area.parties.length + ' parties', 'ad-more');
+                    more.type = 'button';
+                    more.addEventListener('click', function () { allParties = true; showVotes(); });
+                }
+            } else {
+                add(box, 'p', 'The result by party shows from ' + results.min_votes + ' votes.', 'mb-0');
+            }
+            add(box, 'p', 'Not official. An unverified test, updated live.', 'ad-votes-note');
+        }
+        el('adVotes').replaceChildren(box);
+    }
+
+    function refreshVotes() {
+        if (document.hidden) { return; }
+        getJson('/api/results/').then(function (answer) {
+            var first = !results;
+            results = answer;
+            showVotes();
+            if (first && fitted) { zoomTo(fitted, { animate: false }); }  // the board may have grown over the map
+        }).catch(function () {
+            if (!results) { el('adVotes').textContent = 'The votes could not load. Trying again soon.'; }
+        });
+    }
 
     // The area a click or tap means: on a phone, the next level down from what is already open.
     function pick(unit) {
@@ -207,5 +269,8 @@
         if (fitted) { zoomTo(fitted, { animate: false }); }
     }).observe(el('adMap'));
     zoomTo(NEPAL);
+    refreshVotes();
+    setInterval(refreshVotes, 15000);
+    document.addEventListener('visibilitychange', refreshVotes);
     load().catch(function () { el('adStatus').textContent = 'The map could not load. Please refresh the page.'; });
 })();

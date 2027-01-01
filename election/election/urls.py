@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/', include('myapi.urls')),
     path('api/', include('party.urls')),
     path('api/', include('elections.urls')),
+    path('api/', include('voting.api_urls')),
 ]
 
 if settings.ADMIN_ENABLED:

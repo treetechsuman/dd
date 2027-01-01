@@ -5,24 +5,17 @@ voter per election, which they can change any time).
 Depends on address (where the voter is from in Nepal), party and elections. Nothing
 depends on this app except the vote page and results that will be built on it.
 
-Privacy: a voter is a random id, a local unit and a date of birth. No name, phone or
-anything else that identifies a person.
+Privacy: a voter is a random id, a local unit and a yes to "Are you 18 or over?". No name,
+phone, date of birth or anything else that identifies a person.
 
 Use voting.services.cast_vote() to vote: it applies the rules (voting open, 18 or over,
 party standing) and keeps the history. Don't create Vote rows directly.
 """
 import uuid
-from datetime import date
 
 from django.db import models
 
 VOTING_AGE = 18
-
-
-def age_on(date_of_birth, today):
-    """Whole years from date_of_birth to today."""
-    had_birthday = (today.month, today.day) >= (date_of_birth.month, date_of_birth.day)
-    return today.year - date_of_birth.year - (0 if had_birthday else 1)
 
 
 class Voter(models.Model):
@@ -33,15 +26,9 @@ class Voter(models.Model):
         related_name='voters',
         help_text='Home local unit in Nepal (for people abroad, where they are from).',
     )
-    date_of_birth = models.DateField()
+    is_adult = models.BooleanField(default=False, help_text='Said yes to "Are you 18 or over?".')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    def age(self, today=None):
-        return age_on(self.date_of_birth, today or date.today())
-
-    def is_old_enough(self, today=None):
-        return self.age(today) >= VOTING_AGE
 
     def __str__(self):
         return f'Voter {str(self.id)[:8]}'

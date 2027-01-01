@@ -8,7 +8,7 @@
 {% block head_extra %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <!-- Bump ?v= when these files change, so browsers don't keep an old copy -->
-<link rel="stylesheet" href="{% static 'address/css/addressstyle.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'address/css/addressstyle.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -25,16 +25,16 @@
     <section class="ad-board" id="adBoard" aria-label="Information board">
         <div id="adBoardEmpty">
             <h1 class="ad-board-name">Nepal</h1>
-            <p class="ad-board-level mb-0">Choose an area on the map to see its information.</p>
+            <p class="ad-board-level mb-0">Choose an area on the map to see its votes.</p>
         </div>
         <div id="adBoardArea" hidden>
             <button class="btn-close ad-board-close" type="button" id="adBoardClose" aria-label="Close"></button>
             <p class="ad-board-level" id="adLevel"></p>
             <h2 class="ad-board-name" id="adName"></h2>
             <nav class="ad-crumbs" id="adCrumbs" aria-label="This area belongs to"></nav>
-            <!-- What goes here is still to be decided (Suman, 1 January 2027: layout first) -->
-            <div class="ad-board-body" id="adBody">Information about this area will show here.</div>
         </div>
+        <!-- Live votes for the area above, or for all of Nepal; filled by mymap.js from /api/results/ -->
+        <div class="ad-votes" id="adVotes"><p class="mb-0">Loading votes…</p></div>
     </section>
 </main>
 
@@ -54,5 +54,5 @@
 
 {% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-<script src="{% static 'address/js/mymap.js' %}?v=4"></script>
+<script src="{% static 'address/js/mymap.js' %}?v=5"></script>
 {% endblock %}

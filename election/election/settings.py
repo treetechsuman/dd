@@ -58,6 +58,26 @@ ADMIN_ENABLED = env_bool('DJANGO_ADMIN_ENABLED', DEBUG)
 SITE_NOINDEX = env_bool('SITE_NOINDEX', True)
 
 
+# An area's result by party shows from this many votes (voting/results.py); below it, only the
+# number of votes. Protects voters in small places. Suman to confirm the number.
+RESULTS_MIN_VOTES = int(os.environ.get('RESULTS_MIN_VOTES', '5'))
+
+# Spam limit on votes from one internet address (voting/limits.py).
+VOTE_LIMIT_NEW_PER_HOUR = int(os.environ.get('VOTE_LIMIT_NEW_PER_HOUR', '20'))
+VOTE_LIMIT_CHANGES_PER_HOUR = int(os.environ.get('VOTE_LIMIT_CHANGES_PER_HOUR', '60'))
+# Cloudflare puts the visitor's address here and overwrites anything a visitor sends. Used only on
+# a server, which must be reachable only through Cloudflare; otherwise the header could be faked.
+CLIENT_IP_HEADER = '' if DEBUG else 'HTTP_CF_CONNECTING_IP'
+
+# In memory. The default of 300 entries is too few: with more visitors, Django would throw
+# away some of the counts the spam limit needs.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'OPTIONS': {'MAX_ENTRIES': 50000},
+    }
+}
+
 # Application definition
 
 INSTALLED_APPS = [

@@ -1,26 +1,21 @@
 """The one place votes are cast or changed, so every rule is applied every time."""
-from datetime import date
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from voting.models import VOTING_AGE, Vote, VoteChange
 
 
-def cast_vote(voter, election, party, today=None):
+def cast_vote(voter, election, party):
     """
     Record voter's current vote in election as party, and keep the history.
 
     Returns (vote, changed): changed is False when the voter picked the party they
     already had (nothing is saved then). Raises ValidationError when voting is closed,
-    the voter is under 18 or the party isn't standing in the election.
+    the voter hasn't said they are 18 or over, or the party isn't standing in the election.
     """
-    today = today or date.today()
     if not election.voting_open:
         raise ValidationError('Voting is not open for this election.')
-    if voter.date_of_birth > today:
-        raise ValidationError('Date of birth is in the future.')
-    if not voter.is_old_enough(today):
+    if not voter.is_adult:
         raise ValidationError(f'You must be {VOTING_AGE} or over to vote.')
     if not election.parties.active().filter(pk=party.pk).exists():
         raise ValidationError('That party is not standing in this election.')

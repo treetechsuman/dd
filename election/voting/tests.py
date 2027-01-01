@@ -1,24 +1,14 @@
-from datetime import date
-
+from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
-from django.test import TestCase
+from django.test import RequestFactory, TestCase, override_settings
 
 from address.models import District, Municipality, Province
 from elections.models import Election
 from party.models import INACTIVE, Party
-from voting.models import Vote, VoteChange, Voter, age_on
+from voting.limits import client_address
+from voting.models import Vote, VoteChange, Voter
 from voting.services import cast_vote
-
-TODAY = date(2026, 11, 2)
-
-
-class AgeTests(TestCase):
-    def test_age_counts_whole_years(self):
-        self.assertEqual(age_on(date(2008, 11, 2), TODAY), 18)   # 18th birthday today
-        self.assertEqual(age_on(date(2008, 11, 3), TODAY), 17)   # tomorrow
-        self.assertEqual(age_on(date(2008, 2, 29), date(2026, 2, 28)), 17)
-        self.assertEqual(age_on(date(2008, 2, 29), date(2026, 3, 1)), 18)
 
 
 class CastVoteTests(TestCase):
@@ -38,13 +28,13 @@ class CastVoteTests(TestCase):
         cls.merged = Party.objects.create(name='Merged Party', status=INACTIVE)
         cls.election.parties.add(cls.congress, cls.uml, cls.merged)
 
-        cls.voter = Voter.objects.create(municipality=cls.mechinagar, date_of_birth=date(1990, 5, 1))
+        cls.voter = Voter.objects.create(municipality=cls.mechinagar, is_adult=True)
 
     def cast(self, party, voter=None):
-        return cast_vote(voter or self.voter, self.election, party, today=TODAY)
+        return cast_vote(voter or self.voter, self.election, party)
 
     def test_voter_id_is_random_uuid(self):
-        other = Voter.objects.create(municipality=self.damak, date_of_birth=date(1990, 5, 1))
+        other = Voter.objects.create(municipality=self.damak, is_adult=True)
         self.assertNotEqual(self.voter.pk, other.pk)
         self.assertEqual(len(str(self.voter.pk)), 36)
 
@@ -72,18 +62,11 @@ class CastVoteTests(TestCase):
         self.assertFalse(changed)
         self.assertEqual(VoteChange.objects.count(), 1)
 
-    def test_under_18_cannot_vote(self):
-        young = Voter.objects.create(municipality=self.damak, date_of_birth=date(2008, 11, 3))
+    def test_voter_who_has_not_said_18_or_over_cannot_vote(self):
+        voter = Voter.objects.create(municipality=self.damak)
         with self.assertRaisesMessage(ValidationError, '18 or over'):
-            self.cast(self.congress, voter=young)
-        turns_18_today = Voter.objects.create(municipality=self.damak, date_of_birth=date(2008, 11, 2))
-        self.cast(self.congress, voter=turns_18_today)
-        self.assertEqual(Vote.objects.count(), 1)
-
-    def test_future_date_of_birth_is_refused(self):
-        unborn = Voter.objects.create(municipality=self.damak, date_of_birth=date(2030, 1, 1))
-        with self.assertRaisesMessage(ValidationError, 'future'):
-            self.cast(self.congress, voter=unborn)
+            self.cast(self.congress, voter=voter)
+        self.assertEqual(Vote.objects.count(), 0)
 
     def test_party_must_be_standing_and_active(self):
         with self.assertRaisesMessage(ValidationError, 'not standing'):
@@ -119,6 +102,7 @@ class VotePageTests(TestCase):
         cls.election.parties.add(cls.congress, cls.uml)
 
     def setUp(self):
+        cache.clear()
         self.client.defaults['HTTP_HOST'] = 'localhost'
 
     def open_voting(self):
@@ -126,7 +110,7 @@ class VotePageTests(TestCase):
         self.election.save()
 
     def post(self, **overrides):
-        data = {'municipality': self.unit.pk, 'date_of_birth': '1990-05-01', 'party': self.congress.pk}
+        data = {'municipality': self.unit.pk, 'adult': 'yes', 'party': self.congress.pk}
         data.update(overrides)
         return self.client.post('/vote/', data)
 
@@ -157,14 +141,14 @@ class VotePageTests(TestCase):
 
     def test_under_18_is_refused_and_no_voter_is_kept(self):
         self.open_voting()
-        response = self.post(date_of_birth=f'{date.today().year - 10}-01-01')
+        response = self.post(adult='no')
         self.assertContains(response, '18 or over')
         self.assertEqual(Voter.objects.count(), 0)
 
     def test_missing_fields_show_messages(self):
         self.open_voting()
         response = self.client.post('/vote/', {})
-        for message in ('Choose your local unit.', 'Enter your date of birth.', 'Pick a party.'):
+        for message in ('Choose your local unit.', 'Tell us if you are 18 or over.', 'Pick a party.'):
             self.assertContains(response, message)
 
     def test_party_not_standing_is_refused(self):
@@ -195,10 +179,11 @@ class ReturningVoterTests(TestCase):
         cls.election.parties.add(cls.congress, cls.uml)
 
     def setUp(self):
+        cache.clear()
         self.client.defaults['HTTP_HOST'] = 'localhost'
 
     def first_vote(self):
-        return self.client.post('/vote/', {'municipality': self.unit.pk, 'date_of_birth': '1990-05-01',
+        return self.client.post('/vote/', {'municipality': self.unit.pk, 'adult': 'yes',
                                            'party': self.congress.pk})
 
     def test_first_vote_sets_a_signed_cookie(self):
@@ -215,7 +200,7 @@ class ReturningVoterTests(TestCase):
         self.assertContains(page, 'Your current vote')
         self.assertContains(page, 'Mechinagar, Jhapa')
         self.assertContains(page, 'Change my vote')
-        self.assertNotContains(page, 'id="id_date_of_birth"')
+        self.assertNotContains(page, 'id="ageStep"')
         self.assertNotContains(page, 'id="ddPlaces"')
 
     def test_changing_vote_keeps_one_voter_and_one_vote(self):
@@ -230,10 +215,10 @@ class ReturningVoterTests(TestCase):
     def test_home_area_cannot_be_changed_by_a_returning_voter(self):
         self.first_vote()
         self.client.post('/vote/', {'party': self.uml.pk, 'municipality': self.other_unit.pk,
-                                    'date_of_birth': '2015-01-01'})
+                                    'adult': 'no'})
         vote = Vote.objects.get()
         self.assertEqual(vote.municipality, self.unit)
-        self.assertEqual(Voter.objects.get().date_of_birth, date(1990, 5, 1))
+        self.assertTrue(Voter.objects.get().is_adult)
 
     def test_same_party_again_says_unchanged(self):
         self.first_vote()
@@ -244,5 +229,135 @@ class ReturningVoterTests(TestCase):
     def test_forged_or_unknown_cookie_is_treated_as_a_new_voter(self):
         self.client.cookies['dd_voter'] = 'not-a-real-signed-value'
         page = self.client.get('/vote/')
-        self.assertContains(page, 'id="id_date_of_birth"')
+        self.assertContains(page, 'id="ageStep"')
         self.assertNotContains(page, 'Your current vote')
+
+
+class ResultsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        province = Province.objects.create(name='Koshi Province', display_order=1)
+        cls.jhapa = District.objects.create(province=province, name='Jhapa', display_order=1)
+        cls.ilam = District.objects.create(province=province, name='Ilam', display_order=2)
+        cls.damak = Municipality.objects.create(district=cls.jhapa, name='Damak', display_order=1)
+        cls.suryodaya = Municipality.objects.create(district=cls.ilam, name='Suryodaya', display_order=1)
+        cls.province = province
+        cls.election = Election.objects.get(name='Local Level Election 2027')
+        cls.election.voting_open = True
+        cls.election.save()
+        cls.congress = Party.objects.create(name='Nepali Congress', symbol_image='party/symbols/1.png')
+        cls.uml = Party.objects.create(name='CPN (UML)')
+        cls.election.parties.add(cls.congress, cls.uml)
+
+    def setUp(self):
+        cache.clear()
+
+    def vote(self, place, party, times=1):
+        for _ in range(times):
+            voter = Voter.objects.create(municipality=place, is_adult=True)
+            cast_vote(voter, self.election, party)
+        return voter
+
+    def get(self):
+        return self.client.get('/api/results/').json()
+
+    def test_votes_add_up_at_every_level(self):
+        self.vote(self.damak, self.congress, 2)
+        self.vote(self.damak, self.uml, 3)
+        self.vote(self.suryodaya, self.congress, 4)
+        areas = self.get()['areas']
+        self.assertEqual(areas[f'municipalities/{self.damak.pk}'],
+                         {'votes': 5, 'parties': [[self.uml.pk, 3], [self.congress.pk, 2]]})
+        self.assertEqual(areas[f'districts/{self.jhapa.pk}']['votes'], 5)
+        for key in (f'provinces/{self.province.pk}', 'nepal'):
+            self.assertEqual(areas[key], {'votes': 9, 'parties': [[self.congress.pk, 6], [self.uml.pk, 3]]})
+
+    def test_few_votes_show_the_number_but_not_the_parties(self):
+        self.vote(self.damak, self.congress, 4)
+        results = self.get()
+        self.assertEqual(results['areas'][f'municipalities/{self.damak.pk}'], {'votes': 4})
+        self.assertEqual(results['parties'], {})
+
+    def test_a_changed_vote_moves_to_the_new_party(self):
+        voter = self.vote(self.damak, self.congress, 5)
+        self.assertEqual(self.get()['areas']['nepal']['parties'], [[self.congress.pk, 5]])
+        cast_vote(voter, self.election, self.uml)
+        cache.clear()
+        self.assertEqual(self.get()['areas']['nepal'], {'votes': 5, 'parties': [[self.congress.pk, 4], [self.uml.pk, 1]]})
+
+    def test_results_switch_hides_everything_at_once(self):
+        self.vote(self.damak, self.congress, 5)
+        self.assertIn('areas', self.get())
+        Election.objects.filter(pk=self.election.pk).update(results_public=False)
+        results = self.get()
+        self.assertFalse(results['results_public'])
+        self.assertNotIn('areas', results)
+        self.assertNotIn('parties', results)
+
+    def test_read_only_and_never_shows_voters(self):
+        voter = self.vote(self.damak, self.congress, 5)
+        self.assertEqual(self.client.post('/api/results/').status_code, 405)
+        text = self.client.get('/api/results/').content.decode()
+        self.assertNotIn(str(voter.pk), text)
+
+    def test_equal_votes_are_listed_alphabetically(self):
+        self.vote(self.damak, self.congress, 3)
+        self.vote(self.damak, self.uml, 3)
+        self.assertEqual(self.get()['areas']['nepal']['parties'], [[self.uml.pk, 3], [self.congress.pk, 3]])
+
+
+@override_settings(VOTE_LIMIT_NEW_PER_HOUR=3, VOTE_LIMIT_CHANGES_PER_HOUR=2, CLIENT_IP_HEADER='HTTP_CF_CONNECTING_IP')
+class SpamLimitTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        province = Province.objects.create(name='Koshi Province', display_order=1)
+        district = District.objects.create(province=province, name='Jhapa', display_order=1)
+        cls.unit = Municipality.objects.create(district=district, name='Mechinagar', display_order=1)
+        cls.election = Election.objects.get(name='Local Level Election 2027')
+        cls.election.voting_open = True
+        cls.election.save()
+        cls.congress = Party.objects.create(name='Nepali Congress')
+        cls.uml = Party.objects.create(name='CPN (UML)')
+        cls.election.parties.add(cls.congress, cls.uml)
+
+    def setUp(self):
+        cache.clear()
+
+    def new_browser_votes(self, address='203.0.113.5', **overrides):
+        data = {'adult': 'yes', 'municipality': self.unit.pk, 'party': self.congress.pk, **overrides}
+        return self.client_class().post('/vote/', data, HTTP_CF_CONNECTING_IP=address)
+
+    def test_too_many_new_votes_from_one_address_are_refused(self):
+        for _ in range(3):
+            self.assertEqual(self.new_browser_votes().status_code, 302)
+        refused = self.new_browser_votes()
+        self.assertContains(refused, 'Too many votes', status_code=429)
+        self.assertNotIn('dd_voter', refused.cookies)
+        self.assertEqual((Voter.objects.count(), Vote.objects.count()), (3, 3))
+        self.assertEqual(self.new_browser_votes('203.0.113.6').status_code, 302)  # someone else is fine
+
+    def test_mistakes_on_the_form_do_not_count(self):
+        for _ in range(5):
+            self.assertEqual(self.new_browser_votes(party='').status_code, 200)
+        self.assertEqual(self.new_browser_votes().status_code, 302)
+
+    def test_changes_have_their_own_limit(self):
+        self.client.post('/vote/', {'adult': 'yes', 'municipality': self.unit.pk, 'party': self.congress.pk})
+        for party in (self.uml, self.congress):
+            self.assertEqual(self.client.post('/vote/', {'party': party.pk}).status_code, 302)
+        self.assertEqual(self.client.post('/vote/', {'party': self.uml.pk}).status_code, 429)
+        self.assertEqual(Vote.objects.get().party, self.congress)
+
+    def test_addresses(self):
+        def address(**meta):
+            return client_address(RequestFactory().get('/', **meta))
+        self.assertEqual(address(HTTP_CF_CONNECTING_IP='2001:db8:1:2:aaaa::1'), address(HTTP_CF_CONNECTING_IP='2001:db8:1:2:bbbb::9'))
+        self.assertEqual(address(HTTP_CF_CONNECTING_IP='::ffff:203.0.113.5'), '203.0.113.5')
+        self.assertEqual(address(HTTP_CF_CONNECTING_IP='rubbish'), 'unknown')
+        self.assertEqual(address(REMOTE_ADDR='10.0.0.1'), '10.0.0.1')
+        with override_settings(CLIENT_IP_HEADER=''):  # not behind Cloudflare: the header can't be trusted
+            self.assertEqual(address(HTTP_CF_CONNECTING_IP='203.0.113.5', REMOTE_ADDR='10.0.0.1'), '10.0.0.1')
+
+    def test_the_address_itself_is_not_kept(self):
+        self.new_browser_votes()
+        self.assertFalse([key for key in cache._cache if '203.0.113.5' in key])

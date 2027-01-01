@@ -1,11 +1,15 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_safe
 
 from address.models import District, Municipality, Province
 from elections.models import LOCAL, Election
 from voting.forms import PartyForm, VoteForm
+from voting.limits import CHANGE_VOTE, NEW_VOTE, allow_vote
 from voting.models import Vote, Voter
+from voting.results import live_results
 from voting.services import cast_vote
 
 # The browser keeps the anonymous voter id in a signed cookie, so the same phone can come
@@ -56,13 +60,18 @@ def vote(request):
     # A returning voter only picks a party; their home area and age stay as first given.
     form = (PartyForm if voter else VoteForm)(data, initial=initial, election=election)
 
+    status = 200
     if request.method == 'POST' and election is not None and form.is_valid():
         try:
+            if election.voting_open and not allow_vote(request, CHANGE_VOTE if voter else NEW_VOTE):
+                status = 429
+                raise ValidationError('Too many votes have come from your internet connection in the past hour. '
+                                      'Please try again in an hour.')
             with transaction.atomic():
                 if voter is None:
                     voter = Voter.objects.create(
                         municipality=form.cleaned_data['municipality'],
-                        date_of_birth=form.cleaned_data['date_of_birth'],
+                        is_adult=form.cleaned_data['adult'],
                     )
                     is_new_voter = True
                 else:
@@ -94,7 +103,15 @@ def vote(request):
         'current_vote': current_vote,
         'parties': form.fields['party'].queryset,
         'places': places() if voter is None else None,
-    })
+    }, status=status)
+
+
+@require_safe
+def results(request):
+    """Live results for the map's information board (/api/results/)."""
+    response = JsonResponse(live_results(Election.objects.active().filter(level=LOCAL).first()))
+    response['Cache-Control'] = 'no-store'
+    return response
 
 
 def vote_done(request):

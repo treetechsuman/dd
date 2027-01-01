@@ -1,3 +1,17 @@
+// Vote page, first vote: "Are you 18 or over?" comes first; the rest shows after a yes.
+// (Without this script everything shows, and the server still checks the answer.)
+(function () {
+    var rest = document.getElementById('afterAge');
+    if (!rest) { return; }  // returning voter
+    function update() {
+        rest.hidden = !document.getElementById('adult_yes').checked;
+        document.getElementById('underAge').hidden = !document.getElementById('adult_no').checked;
+    }
+    document.getElementById('ageStep').addEventListener('change', update);
+    window.addEventListener('pageshow', update);  // also after the Back button
+    update();
+})();
+
 // Vote page: Province -> District -> Local unit dropdowns (from the place list sent with
 // the page) and a search box that filters the party list.
 (function () {
